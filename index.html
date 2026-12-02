@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>LA PERCHA — Boutique de Moda</title>
+<title>LA PERCHA — Boutique</title>
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.0.19/index.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/index.min.css" rel="stylesheet">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" defer></script>
@@ -12,214 +12,1188 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
 :root{
-  --bg:#e7e7e7;--bg-light:#f5f5f5;--white:#fdfdfd;--black:#0a0a0a;
-  --gray:#888;--gray-light:#c5c5c5;--gray-box:#c6c6c6;
-  --font-display:'Playfair Display',Georgia,serif;
-  --font-body:'Inter',-apple-system,sans-serif;
-  --header-h:78px;--ease:cubic-bezier(.4,0,.2,1);
-  --success:#2e7d5b;--danger:#a12626;--warning:#b07a00;
-  --gray-border:#e2e2e2;
+  --black:#111111;
+  --white:#FFFFFF;
+  --bg:#F7F7F7;
+  --gray-light:#EEEEEE;
+  --gray:#999999;
+  --border:#E5E5E5;
+  --font-display:'Playfair Display', Georgia, serif;
+  --font-body:'Inter', -apple-system, sans-serif;
+  --success:#2e7d5b;
+  --danger:#a12626;
+  --warning:#b07a00;
+  --ease:cubic-bezier(.4,0,.2,1);
 }
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;padding:0;font-family:var(--font-body);font-size:14px;background:var(--bg);color:var(--black);min-height:100vh;-webkit-font-smoothing:antialiased;padding-bottom:80px}
-input,select,textarea{font-size:16px !important;font-family:var(--font-body)}
-@media(min-width:768px){input,select,textarea{font-size:14px !important}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  font-size:14px;
+  background:var(--bg);
+  color:var(--black);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding-bottom:0;
+  line-height:1.5;
+}
+input,select,textarea{font-family:var(--font-body);font-size:14px !important}
+@media(max-width:768px){input,select,textarea{font-size:16px !important}}
 
-/* HEADER */
-header{background:#dedede;border-bottom:5px solid #fff;padding:12px 18px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header .brand{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--black);letter-spacing:2px;cursor:pointer;text-transform:uppercase}
-header nav{display:flex;gap:6px;background:rgba(255,255,255,.5);padding:5px;border-radius:30px;border:1px solid var(--gray-light);overflow-x:auto;flex:1}
-header nav::-webkit-scrollbar{display:none}
-header nav a{color:var(--black);text-decoration:none;font-size:12px;font-weight:600;padding:8px 16px;border-radius:20px;white-space:nowrap;flex-shrink:0;letter-spacing:.5px;text-transform:uppercase}
-header nav a:hover,header nav a.active{background:var(--black);color:var(--white)}
-.top-bar-buttons button{background:var(--white);border:1px solid var(--gray-light);color:var(--black);padding:10px 16px;border-radius:20px;font-weight:600;cursor:pointer;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+/* ============ HEADER ============ */
+header{
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  padding:18px 32px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:32px;
+}
+header .brand{
+  font-family:var(--font-display);
+  font-size:22px;
+  font-weight:600;
+  color:var(--black);
+  letter-spacing:3px;
+  cursor:pointer;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.search-wrapper{
+  position:relative;
+  max-width:640px;
+  width:100%;
+  margin:0 auto;
+}
+#buscadorCodigo{
+  width:100%;
+  padding:13px 48px 13px 48px;
+  border:1px solid var(--border);
+  border-radius:40px;
+  background:var(--bg);
+  font-family:var(--font-body);
+  font-size:14px !important;
+  color:var(--black);
+  transition:all .3s var(--ease);
+}
+#buscadorCodigo:focus{
+  outline:none;
+  border-color:var(--black);
+  background:var(--white);
+  box-shadow:0 0 0 3px rgba(17,17,17,.06);
+}
+#buscadorCodigo::placeholder{color:var(--gray);font-weight:400}
+.search-icon{
+  position:absolute;
+  left:20px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:16px;
+  color:var(--gray);
+  pointer-events:none;
+}
+.mic-icon{
+  position:absolute;
+  right:18px;
+  top:50%;
+  transform:translateY(-50%);
+  width:18px;
+  height:18px;
+  color:var(--gray);
+  pointer-events:none;
+}
+#resultadoBusqueda{
+  position:absolute;
+  top:calc(100% + 8px);
+  left:0;right:0;
+  background:var(--white);
+  border-radius:12px;
+  box-shadow:0 12px 40px rgba(0,0,0,.12);
+  border:1px solid var(--border);
+  display:none;
+  z-index:150;
+  max-height:380px;
+  overflow-y:auto;
+}
+.search-result-item{
+  padding:14px 20px;
+  border-bottom:1px solid var(--gray-light);
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  transition:background .2s;
+}
+.search-result-item:last-child{border-bottom:none}
+.search-result-item:hover{background:var(--bg)}
 
-main{max-width:1400px;margin:0 auto;padding:20px 15px}
-.promo-banner{background:var(--white);border-radius:4px;padding:40px 20px;margin-bottom:30px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.promo-banner h1{margin:0 0 10px 0;font-family:var(--font-display);font-size:32px;font-weight:400;color:var(--black);letter-spacing:1px}
-.promo-banner p{margin:0;font-size:13px;color:var(--gray);letter-spacing:.5px}
-.category-title{font-family:var(--font-display);font-size:18px;color:var(--black);text-align:center;margin:0 auto 25px auto;font-weight:400;letter-spacing:2px;text-transform:uppercase;background:var(--white);display:table;padding:10px 25px;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.header-actions{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.cart-toggle-btn{
+  position:relative;
+  background:transparent;
+  color:var(--black);
+  border:1px solid var(--border);
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  transition:all .2s var(--ease);
+}
+.cart-toggle-btn:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+.cart-count{
+  position:absolute;
+  top:-4px;right:-4px;
+  background:var(--black);
+  color:var(--white);
+  border-radius:50%;
+  min-width:20px;
+  height:20px;
+  padding:0 5px;
+  font-size:10px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid var(--white);
+  font-family:var(--font-body);
+}
 
-.container{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}
-.card{background:var(--white);border-radius:2px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.045);position:relative;transition:transform .3s var(--ease),box-shadow .3s var(--ease);cursor:pointer}
-.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.09)}
+/* ============ MAIN ============ */
+main{
+  max-width:1440px;
+  margin:0 auto;
+  padding:32px 32px 80px;
+}
+.promo-banner{display:none}
+.category-title{
+  font-family:var(--font-display);
+  font-size:28px;
+  font-weight:400;
+  color:var(--black);
+  text-align:left;
+  margin:0 0 28px 0;
+  letter-spacing:.5px;
+  background:transparent;
+  display:block;
+  padding:0;
+  border-radius:0;
+  box-shadow:none;
+  border-bottom:1px solid var(--border);
+  padding-bottom:16px;
+}
+.category-title::before{
+  content:'';
+  display:block;
+  font-family:var(--font-body);
+  font-size:11px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--gray);
+  margin-bottom:6px;
+  font-weight:500;
+}
 
-.card-top{background:var(--bg-light);padding:15px;text-align:center;height:220px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.card img{max-width:100%;max-height:100%;object-fit:contain;border-radius:2px}
+/* ============ NAV CATEGORIES ============ */
+header nav{display:none}
+.categories-nav{
+  display:flex;
+  gap:4px;
+  background:var(--white);
+  border:1px solid var(--border);
+  padding:6px;
+  border-radius:40px;
+  overflow-x:auto;
+  margin-bottom:32px;
+  max-width:fit-content;
+}
+.categories-nav::-webkit-scrollbar{display:none}
+.categories-nav a{
+  color:var(--black);
+  text-decoration:none;
+  font-size:12px;
+  font-weight:500;
+  padding:9px 18px;
+  border-radius:30px;
+  white-space:nowrap;
+  flex-shrink:0;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  transition:all .2s var(--ease);
+  border:1px solid transparent;
+}
+.categories-nav a:hover{background:var(--bg)}
+.categories-nav a.active{background:var(--black);color:var(--white)}
 
-.add-btn-floating{position:absolute;bottom:12px;right:12px;background:var(--black);color:var(--white);border:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:10;line-height:1;transition:transform .2s}
-.add-btn-floating:hover{transform:scale(1.1)}
-.add-btn-floating:active{transform:scale(.95)}
+/* ============ PRODUCTS GRID ============ */
+.container{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:32px 24px;
+}
+.card{
+  background:var(--white);
+  border-radius:2px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  cursor:pointer;
+  transition:transform .4s var(--ease);
+  border:1px solid var(--border);
+}
+.card:hover{transform:translateY(-4px)}
+.card:hover .card-top img{transform:scale(1.03)}
 
-.card-info{padding:20px 14px 14px 14px}
-.card .category-tag{font-size:10px;text-transform:uppercase;color:var(--gray);font-weight:600;margin-bottom:4px;display:block;letter-spacing:1px}
-.card .product-code{font-size:10px;color:var(--black);font-weight:600;margin-bottom:4px;letter-spacing:.5px}
-.card h3{font-family:var(--font-display);font-size:14px;margin:0 0 8px 0;font-weight:400;min-height:36px;line-height:1.3}
-.card .price{font-size:16px;font-weight:700;color:var(--black);margin:0;font-family:var(--font-display)}
-.card .stock-tag{font-size:10px;color:var(--gray);background:var(--bg-light);padding:3px 8px;border-radius:2px;display:inline-block;margin-top:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
-.card.no-stock{opacity:.6}
+.card-top{
+  background:var(--white);
+  padding:0;
+  text-align:center;
+  aspect-ratio:3/4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+.card-top img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .6s var(--ease);
+}
 
+.add-btn-floating{
+  position:absolute;
+  bottom:14px;
+  right:14px;
+  background:var(--black);
+  color:var(--white);
+  border:none;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:18px;
+  font-weight:400;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.2);
+  z-index:10;
+  line-height:1;
+  transition:all .2s var(--ease);
+  opacity:0;
+  transform:translateY(6px);
+  font-family:var(--font-body);
+}
+.card:hover .add-btn-floating{opacity:1;transform:translateY(0)}
+.add-btn-floating:hover{transform:scale(1.08) !important;background:var(--white);color:var(--black)}
+
+.card-info{padding:18px 16px 20px}
+.card .category-tag{
+  font-size:10px;
+  text-transform:uppercase;
+  color:var(--gray);
+  font-weight:500;
+  margin-bottom:6px;
+  display:block;
+  letter-spacing:1.5px;
+}
+.card .product-code{
+  font-size:10px;
+  color:var(--gray);
+  font-weight:400;
+  margin-bottom:8px;
+  letter-spacing:1px;
+  font-family:var(--font-body);
+}
+.card h3{
+  font-family:var(--font-display);
+  font-size:15px;
+  margin:0 0 10px 0;
+  font-weight:500;
+  min-height:40px;
+  line-height:1.35;
+  color:var(--black);
+  letter-spacing:.2px;
+}
+.card .price{
+  font-size:16px;
+  font-weight:600;
+  color:var(--black);
+  margin:0;
+  font-family:var(--font-body);
+  letter-spacing:.3px;
+}
+.card .stock-tag{
+  font-size:10px;
+  color:var(--gray);
+  background:transparent;
+  padding:0;
+  border-radius:0;
+  display:inline-block;
+  margin-top:10px;
+  font-weight:500;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.card.no-stock{opacity:.55}
+.card.no-stock .card-top::after{
+  content:'AGOTADO';
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:var(--white);
+  color:var(--black);
+  padding:8px 16px;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:2px;
+  border:1px solid var(--black);
+  z-index:5;
+}
+
+/* Card gallery */
 .card-gallery{position:relative;width:100%;height:100%}
-.card-gallery img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s}
+.card-gallery img{
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity .4s var(--ease);
+}
 .card-gallery img.active{opacity:1}
-.gallery-dots{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:3}
-.gallery-dots .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.15);cursor:pointer;transition:all .2s}
-.gallery-dots .dot.active{background:var(--black);transform:scale(1.3)}
-.gallery-nav-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.85);border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px;color:var(--black);z-index:3;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.gallery-nav-btn.prev{left:4px}
-.gallery-nav-btn.next{right:4px}
+.gallery-dots{
+  position:absolute;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:5px;
+  z-index:3;
+}
+.gallery-dots .dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:rgba(255,255,255,.6);
+  border:1px solid rgba(0,0,0,.2);
+  cursor:pointer;
+  transition:all .2s;
+}
+.gallery-dots .dot.active{background:var(--black);transform:scale(1.4)}
+.gallery-nav-btn{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  background:rgba(255,255,255,.95);
+  border:none;
+  width:30px;height:30px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:14px;
+  color:var(--black);
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);
+  opacity:0;
+  transition:opacity .2s;
+}
+.card:hover .gallery-nav-btn{opacity:1}
+.gallery-nav-btn.prev{left:8px}
+.gallery-nav-btn.next{right:8px}
 .gallery-nav-btn:hover{background:var(--black);color:var(--white)}
-.variant-badge{position:absolute;top:6px;left:6px;background:var(--black);color:var(--white);font-size:9px;font-weight:700;padding:3px 7px;border-radius:2px;z-index:3;letter-spacing:.5px;text-transform:uppercase}
+.variant-badge{
+  position:absolute;
+  top:10px;left:10px;
+  background:var(--black);
+  color:var(--white);
+  font-size:9px;
+  font-weight:600;
+  padding:5px 9px;
+  border-radius:20px;
+  z-index:3;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  font-family:var(--font-body);
+}
 
-.search-wrapper{max-width:600px;margin:0 auto 25px auto;position:relative}
-#buscadorCodigo{width:100%;padding:14px 50px 14px 48px;border:1px solid var(--gray-light);border-radius:30px;font-weight:500;background:var(--white);font-family:var(--font-body)}
-.search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--gray)}
-#resultadoBusqueda{position:relative;top:0;left:0;right:0;background:var(--white);border-radius:12px;margin-top:8px;box-shadow:0 12px 35px rgba(0,0,0,.15);display:none;z-index:50;max-height:300px;overflow-y:auto}
-.search-result-item{padding:12px 18px;border-bottom:1px solid var(--bg-light);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.search-result-item:hover{background:var(--bg-light)}
-
-.cart-toggle-btn{position:fixed;bottom:20px;right:20px;background:var(--black);color:var(--white);border:none;width:60px;height:60px;border-radius:50%;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:99;font-size:22px;transition:transform .2s}
-.cart-toggle-btn:hover{transform:scale(1.05)}
-.cart-count{position:absolute;top:-2px;right:-2px;background:var(--white);color:var(--black);border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--black)}
-.cart{position:fixed;right:-100%;top:0;width:100%;max-width:400px;height:100%;background:var(--white);padding:20px;overflow-y:auto;z-index:101;transition:right .35s var(--ease);box-shadow:-15px 0 40px rgba(0,0,0,.1)}
+/* ============ CART SIDEBAR ============ */
+.cart{
+  position:fixed;
+  right:-100%;
+  top:0;
+  width:100%;
+  max-width:440px;
+  height:100%;
+  background:var(--white);
+  padding:0;
+  overflow-y:auto;
+  z-index:201;
+  transition:right .4s var(--ease);
+  box-shadow:-20px 0 60px rgba(0,0,0,.15);
+  display:flex;
+  flex-direction:column;
+}
 .cart.open{right:0}
-.cart-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bg-light);align-items:center;gap:10px}
-.cart-item button{background:var(--bg-light);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px}
-.close-cart{background:var(--bg-light);border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
-.btn-buy{background:var(--black);color:var(--white);border:none;padding:14px;margin-top:20px;cursor:pointer;border-radius:30px;width:100%;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:12px;font-family:var(--font-body);transition:background .2s}
-.btn-buy:hover{background:#333}
+.cart-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.4);
+  z-index:200;
+  opacity:0;
+  visibility:hidden;
+  transition:all .3s var(--ease);
+}
+.cart-overlay.open{opacity:1;visibility:visible}
+.cart-header{
+  padding:24px 28px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-shrink:0;
+}
+.cart-header h2{
+  font-family:var(--font-display);
+  font-size:22px;
+  font-weight:400;
+  letter-spacing:.5px;
+  margin:0;
+}
+.close-cart{
+  background:transparent;
+  border:1px solid var(--border);
+  width:36px;height:36px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:16px;
+  color:var(--black);
+  transition:all .2s;
+}
+.close-cart:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+.cart-body{flex:1;overflow-y:auto;padding:0 28px}
+.cart-item{
+  display:grid;
+  grid-template-columns:70px 1fr auto;
+  gap:14px;
+  padding:18px 0;
+  border-bottom:1px solid var(--gray-light);
+  align-items:start;
+}
+.cart-item-img{
+  width:70px;height:90px;
+  background:var(--bg);
+  border-radius:2px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.cart-item-img img{width:100%;height:100%;object-fit:cover}
+.cart-item-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cart-item-name{font-size:13px;font-weight:500;color:var(--black);line-height:1.4}
+.cart-item-price-small{font-size:12px;color:var(--gray);margin-top:2px}
+.cart-item-qty{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-top:8px}
+.cart-item-qty button{width:26px;height:26px;background:transparent;border:none;cursor:pointer;font-size:14px;color:var(--black)}
+.cart-item-qty span{width:28px;text-align:center;font-size:12px;font-weight:600}
+.cart-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cart-item-total{font-size:13px;font-weight:600;color:var(--black)}
+.cart-item-remove{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gray);background:transparent;border:none;cursor:pointer;padding:4px 0;font-family:var(--font-body)}
+.cart-item-remove:hover{color:var(--danger)}
 
-.login-modal,.admin-panel,.edit-modal,.detail-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:110;justify-content:center;align-items:center;padding:15px}
-.edit-modal,.detail-modal{z-index:150}
+.cart-footer{
+  padding:24px 28px;
+  border-top:1px solid var(--border);
+  background:var(--white);
+  flex-shrink:0;
+}
+.cart-total-row{
+  display:flex;
+  justify-content:space-between;
+  padding:6px 0;
+  font-size:13px;
+  color:var(--black);
+}
+.cart-total-row.total{
+  font-size:18px;
+  font-weight:600;
+  font-family:var(--font-display);
+  padding-top:14px;
+  margin-top:8px;
+  border-top:1px solid var(--border);
+  letter-spacing:.5px;
+}
+.btn-buy{
+  background:var(--black);
+  color:var(--white);
+  border:none;
+  padding:16px;
+  margin-top:18px;
+  cursor:pointer;
+  border-radius:40px;
+  width:100%;
+  font-weight:600;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-size:12px;
+  font-family:var(--font-body);
+  transition:all .2s var(--ease);
+}
+.btn-buy:hover{background:var(--white);color:var(--black);box-shadow:inset 0 0 0 1px var(--black)}
 
-.login-content{background:var(--white);padding:35px 25px;border-radius:4px;width:100%;max-width:380px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.3)}
-.login-content h3{font-family:var(--font-display);font-size:24px;font-weight:400;margin:0 0 8px 0;letter-spacing:2px}
-.login-content p{color:var(--gray);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 20px 0}
-.edit-modal-content,.detail-modal-content{background:var(--white);padding:25px;border-radius:4px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
-.edit-modal-header,.detail-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid var(--bg-light)}
-.edit-modal-header h3,.detail-modal-header h3{margin:0;font-family:var(--font-display);font-size:20px;font-weight:400;letter-spacing:1px}
-.close-edit-modal{background:var(--bg-light);border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;transition:all .2s}
-.close-edit-modal:hover{background:var(--danger);color:var(--white)}
+.cart-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:60px 20px;
+  text-align:center;
+  color:var(--gray);
+}
+.cart-empty-icon{font-size:48px;margin-bottom:16px;opacity:.3}
 
-.admin-content{background:var(--bg);width:100%;max-width:1300px;height:95vh;border-radius:4px;display:grid;grid-template-columns:260px 1fr;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,.3)}
-.admin-sidebar{background:var(--black);color:var(--white);padding:25px 15px;display:flex;flex-direction:column;overflow-y:auto}
-.admin-sidebar h3{font-family:var(--font-display);color:var(--white);margin:0 0 25px 10px;font-weight:400;letter-spacing:2px;font-size:18px}
-.admin-nav-menu{display:flex;flex-direction:column;gap:4px;flex-grow:1}
-.admin-nav-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:transparent;border:none;border-radius:4px;color:#bbb;font-weight:500;font-size:13px;cursor:pointer;text-align:left;font-family:var(--font-body);transition:all .2s;letter-spacing:.3px}
-.admin-nav-item:hover{background:#222;color:var(--white)}
-.admin-nav-item.active{background:#1a1a1a;color:var(--white);border-left:3px solid var(--white);padding-left:11px}
-.admin-body{flex:1;padding:25px 20px;overflow-y:auto;background:var(--bg)}
+/* ============ MODALS ============ */
+.login-modal,.admin-panel,.edit-modal,.detail-modal{
+  display:none;
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(17,17,17,.6);
+  backdrop-filter:blur(8px);
+  z-index:300;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+.edit-modal,.detail-modal{z-index:400}
+
+.login-content{
+  background:var(--white);
+  padding:48px 36px;
+  border-radius:4px;
+  width:100%;
+  max-width:400px;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.3);
+}
+.login-content h3{
+  font-family:var(--font-display);
+  font-size:26px;
+  font-weight:400;
+  margin:0 0 8px 0;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+.login-content p{
+  color:var(--gray);
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin:0 0 28px 0;
+  font-weight:500;
+}
+
+.edit-modal-content,.detail-modal-content{
+  background:var(--white);
+  padding:32px;
+  border-radius:4px;
+  width:100%;
+  max-width:640px;
+  max-height:90vh;
+  overflow-y:auto;
+  box-shadow:0 30px 80px rgba(0,0,0,.3);
+}
+.edit-modal-header,.detail-modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--border);
+}
+.edit-modal-header h3,.detail-modal-header h3{
+  margin:0;
+  font-family:var(--font-display);
+  font-size:22px;
+  font-weight:400;
+  letter-spacing:.5px;
+}
+.close-edit-modal{
+  background:transparent;
+  border:1px solid var(--border);
+  width:36px;height:36px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:16px;
+  color:var(--black);
+  transition:all .2s;
+}
+.close-edit-modal:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+
+/* ============ ADMIN PANEL ============ */
+.admin-content{
+  background:var(--white);
+  width:100%;
+  max-width:1400px;
+  height:95vh;
+  border-radius:4px;
+  display:grid;
+  grid-template-columns:260px 1fr;
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.3);
+}
+.admin-sidebar{
+  background:var(--black);
+  color:var(--white);
+  padding:28px 0;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+}
+.admin-sidebar h3{
+  font-family:var(--font-display);
+  color:var(--white);
+  margin:0 0 32px 28px;
+  font-weight:400;
+  letter-spacing:3px;
+  font-size:18px;
+  text-transform:uppercase;
+}
+.admin-sidebar h3::after{
+  content:'ADMIN';
+  display:block;
+  font-family:var(--font-body);
+  font-size:9px;
+  letter-spacing:3px;
+  color:var(--gray);
+  margin-top:4px;
+  font-weight:500;
+}
+.admin-nav-menu{display:flex;flex-direction:column;gap:2px;padding:0 12px;flex-grow:1}
+.admin-nav-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 16px;
+  background:transparent;
+  border:none;
+  border-radius:6px;
+  color:#aaa;
+  font-weight:500;
+  font-size:13px;
+  cursor:pointer;
+  text-align:left;
+  font-family:var(--font-body);
+  transition:all .2s var(--ease);
+  letter-spacing:.3px;
+}
+.admin-nav-item:hover{background:rgba(255,255,255,.05);color:var(--white)}
+.admin-nav-item.active{background:rgba(255,255,255,.1);color:var(--white)}
+.admin-nav-item.active::before{
+  content:'';
+  position:absolute;
+  left:0;
+  width:3px;
+  height:24px;
+  background:var(--white);
+  border-radius:0 2px 2px 0;
+}
+.admin-nav-item{position:relative}
+
+.admin-body{
+  flex:1;
+  padding:32px 36px;
+  overflow-y:auto;
+  background:var(--bg);
+}
 .admin-view{display:none}
 .admin-view.active{display:block}
-.dashboard-card{background:var(--white);padding:22px 20px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:20px}
-.dashboard-card h4{margin:0 0 15px 0;font-family:var(--font-display);font-size:16px;font-weight:400;letter-spacing:1px;border-bottom:1px solid var(--bg-light);padding-bottom:12px}
-.form-group{margin-bottom:15px}
-.form-group label{display:block;font-weight:600;margin-bottom:6px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#555}
-.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 14px;border:1px solid var(--gray-border);border-radius:4px;background:var(--white);font-family:var(--font-body)}
-.grid-form-2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.admin-view-header{
+  margin-bottom:28px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.admin-view-header h2{
+  font-family:var(--font-display);
+  font-size:26px;
+  font-weight:400;
+  margin:0 0 6px 0;
+  letter-spacing:.5px;
+}
+.admin-view-header p{
+  font-size:12px;
+  color:var(--gray);
+  margin:0;
+  letter-spacing:.3px;
+}
 
-.sync-btn{padding:12px 16px;border:none;border-radius:4px;font-weight:600;cursor:pointer;width:100%;margin-bottom:8px;font-family:var(--font-body);letter-spacing:.5px;text-transform:uppercase;font-size:11px;transition:all .2s}
+.dashboard-card{
+  background:var(--white);
+  padding:24px;
+  border-radius:4px;
+  border:1px solid var(--border);
+  margin-bottom:20px;
+}
+.dashboard-card h4{
+  margin:0 0 18px 0;
+  font-family:var(--font-display);
+  font-size:17px;
+  font-weight:500;
+  letter-spacing:.3px;
+  color:var(--black);
+  padding-bottom:14px;
+  border-bottom:1px solid var(--gray-light);
+}
+.form-group{margin-bottom:18px}
+.form-group label{
+  display:block;
+  font-weight:500;
+  margin-bottom:8px;
+  font-size:11px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:#555;
+  font-family:var(--font-body);
+}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--white);
+  font-family:var(--font-body);
+  font-size:14px !important;
+  color:var(--black);
+  transition:border-color .2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  outline:none;
+  border-color:var(--black);
+}
+.grid-form-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+.sync-btn{
+  padding:13px 20px;
+  border:none;
+  border-radius:4px;
+  font-weight:600;
+  cursor:pointer;
+  width:100%;
+  margin-bottom:10px;
+  font-family:var(--font-body);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  font-size:11px;
+  transition:all .2s var(--ease);
+}
 .sync-btn.primary{background:var(--black);color:var(--white)}
 .sync-btn.primary:hover{background:#333}
 .sync-btn.success{background:var(--success);color:var(--white)}
+.sync-btn.success:hover{background:#235f46}
 .sync-btn.warning{background:var(--warning);color:var(--white)}
-.sync-btn.secondary{background:#555;color:var(--white)}
-.sync-btn.secondary:hover{background:#333}
+.sync-btn.secondary{background:var(--white);color:var(--black);border:1px solid var(--border)}
+.sync-btn.secondary:hover{background:var(--bg)}
 
-.toast-container{position:fixed;top:15px;right:15px;left:15px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{background:var(--white);padding:14px 18px;border-radius:4px;box-shadow:0 10px 25px rgba(0,0,0,.15);border-left:4px solid var(--black);font-weight:600;font-size:13px;pointer-events:auto;animation:slideIn .3s var(--ease)}
+/* Toast */
+.toast-container{
+  position:fixed;
+  top:20px;
+  right:20px;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  pointer-events:none;
+  max-width:360px;
+}
+.toast{
+  background:var(--white);
+  padding:14px 20px;
+  border-radius:4px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+  border-left:3px solid var(--black);
+  font-weight:500;
+  font-size:13px;
+  pointer-events:auto;
+  animation:slideIn .3s var(--ease);
+  font-family:var(--font-body);
+}
 .toast.success{border-left-color:var(--success)}
 .toast.danger{border-left-color:var(--danger)}
 .toast.warning{border-left-color:var(--warning)}
 @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
 
-.upload-progress{background:var(--bg-light);border-radius:4px;padding:10px;margin-top:10px;display:none}
+/* Upload progress */
+.upload-progress{
+  background:var(--bg);
+  border-radius:4px;
+  padding:14px;
+  margin-top:12px;
+  display:none;
+  border:1px solid var(--border);
+}
 .upload-progress.active{display:block}
-.progress-bar{background:#e2e2e2;border-radius:4px;height:8px;overflow:hidden;margin-top:5px}
+.progress-bar{
+  background:var(--border);
+  border-radius:2px;
+  height:6px;
+  overflow:hidden;
+  margin-top:8px;
+}
 .progress-fill{background:var(--black);height:100%;width:0%;transition:width .3s}
 
-.btn-action{padding:6px 10px;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;margin:0 2px;letter-spacing:.3px}
-.btn-action.edit{background:var(--warning);color:var(--white)}
-.btn-action.delete{background:var(--danger);color:var(--white)}
+.btn-action{
+  padding:7px 12px;
+  border:none;
+  border-radius:4px;
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  margin:0 2px;
+  letter-spacing:.5px;
+  font-family:var(--font-body);
+  transition:opacity .2s;
+}
+.btn-action:hover{opacity:.85}
+.btn-action.edit{background:var(--black);color:var(--white)}
+.btn-action.delete{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn-action.delete:hover{background:var(--danger);color:var(--white)}
 
-.images-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
-.image-item{position:relative;background:var(--bg-light);border-radius:4px;padding:6px;border:2px solid var(--gray-border);aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+/* Images list */
+.images-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+.image-item{
+  position:relative;
+  background:var(--bg);
+  border-radius:4px;
+  padding:6px;
+  border:1px solid var(--border);
+  aspect-ratio:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
 .image-item img{max-width:100%;max-height:100%;object-fit:contain;border-radius:2px}
-.image-item .remove-img-btn{position:absolute;top:3px;right:3px;background:var(--danger);color:var(--white);border:none;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.image-item .img-index{position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,.7);color:var(--white);font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700;letter-spacing:.5px}
-.image-item.main-img{border-color:var(--black)}
+.image-item .remove-img-btn{
+  position:absolute;
+  top:4px;right:4px;
+  background:var(--white);
+  color:var(--danger);
+  border:1px solid var(--danger);
+  width:22px;height:22px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:11px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .2s;
+}
+.image-item .remove-img-btn:hover{background:var(--danger);color:var(--white)}
+.image-item .img-index{
+  position:absolute;
+  bottom:4px;left:4px;
+  background:var(--black);
+  color:var(--white);
+  font-size:9px;
+  padding:2px 7px;
+  border-radius:10px;
+  font-weight:600;
+  letter-spacing:.5px;
+  font-family:var(--font-body);
+}
+.image-item.main-img{border-color:var(--black);border-width:2px}
 
-.detail-gallery{position:relative;background:var(--bg-light);border-radius:4px;padding:20px;min-height:320px;display:flex;align-items:center;justify-content:center;margin-bottom:15px;overflow:hidden}
-.detail-gallery img{max-width:100%;max-height:320px;object-fit:contain;border-radius:2px}
-.detail-thumbs{display:flex;gap:8px;overflow-x:auto;padding:5px 0;margin-bottom:15px}
+/* Detail modal */
+.detail-gallery{
+  position:relative;
+  background:var(--bg);
+  border-radius:4px;
+  padding:24px;
+  min-height:360px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:18px;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.detail-gallery img{max-width:100%;max-height:360px;object-fit:contain;border-radius:2px}
+.detail-thumbs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:6px 0;
+  margin-bottom:18px;
+}
 .detail-thumbs::-webkit-scrollbar{height:4px}
 .detail-thumbs::-webkit-scrollbar-thumb{background:var(--black);border-radius:2px}
-.detail-thumb{flex-shrink:0;width:60px;height:60px;border-radius:4px;border:2px solid var(--gray-border);cursor:pointer;overflow:hidden;background:var(--bg-light);padding:3px}
-.detail-thumb img{width:100%;height:100%;object-fit:contain}
-.detail-thumb.active{border-color:var(--black)}
-.detail-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
-.detail-info-box{background:var(--bg-light);padding:12px;border-radius:4px}
-.detail-info-box .label{font-size:10px;color:var(--gray);text-transform:uppercase;font-weight:700;letter-spacing:1px}
-.detail-info-box .value{font-size:15px;font-weight:700;color:var(--black);margin-top:3px;font-family:var(--font-display)}
-
-@media(min-width:768px){.container{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
-@media(max-width:768px){
-  .admin-content{grid-template-columns:1fr;height:auto;max-height:95vh}
-  .admin-sidebar{flex-direction:row;padding:10px;overflow-x:auto}
-  .admin-sidebar h3{display:none}
-  .admin-nav-menu{flex-direction:row;gap:4px}
-  .admin-nav-item{white-space:nowrap;font-size:11px;padding:8px 12px}
-  .admin-nav-item.active{border-left:none;border-bottom:3px solid var(--white);padding-left:12px}
-  .grid-form-2{grid-template-columns:1fr}
-  header{padding:10px}
-  header .brand{font-size:16px}
-  .promo-banner h1{font-size:24px}
+.detail-thumb{
+  flex-shrink:0;
+  width:64px;height:80px;
+  border-radius:4px;
+  border:1px solid var(--border);
+  cursor:pointer;
+  overflow:hidden;
+  background:var(--bg);
+  padding:4px;
+  transition:border-color .2s;
 }
+.detail-thumb img{width:100%;height:100%;object-fit:contain}
+.detail-thumb.active{border-color:var(--black);border-width:2px}
+.detail-info-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:20px 0;
+}
+.detail-info-box{
+  background:var(--bg);
+  padding:14px 16px;
+  border-radius:4px;
+  border:1px solid var(--border);
+}
+.detail-info-box .label{
+  font-size:10px;
+  color:var(--gray);
+  text-transform:uppercase;
+  font-weight:600;
+  letter-spacing:1.5px;
+}
+.detail-info-box .value{
+  font-size:15px;
+  font-weight:500;
+  color:var(--black);
+  margin-top:4px;
+  font-family:var(--font-body);
+}
+.detail-info-box .value.price-val{
+  font-family:var(--font-display);
+  font-size:20px;
+  font-weight:500;
+}
+
+/* Inventory table */
+#tablaInventario tr{border-bottom:1px solid var(--gray-light)}
+#tablaInventario tr:last-child{border-bottom:none}
+#tablaInventario td{padding:14px 12px !important;vertical-align:middle}
+#tablaInventario thead tr{background:var(--bg) !important;border-bottom:1px solid var(--border)}
+#tablaInventario th{
+  padding:12px !important;
+  font-size:10px !important;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--gray);
+  font-weight:600;
+  text-align:left !important;
+  font-family:var(--font-body);
+}
+
+/* Category cards in admin */
+#categoriasGrid > div{
+  background:var(--white) !important;
+  border:1px solid var(--border) !important;
+  border-radius:4px !important;
+  padding:18px !important;
+  text-align:left !important;
+  position:relative;
+  transition:all .2s;
+}
+#categoriasGrid > div:hover{border-color:var(--black) !important}
+#categoriasGrid > div > div:first-of-type{
+  font-family:var(--font-display) !important;
+  font-size:16px !important;
+  font-weight:500 !important;
+  margin-bottom:4px !important;
+}
+#categoriasGrid > div > div:last-of-type{
+  font-size:11px !important;
+  color:var(--gray) !important;
+  letter-spacing:1px !important;
+  text-transform:uppercase !important;
+}
+
+/* Stats info */
+#statsInfo{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+  font-size:13px;
+  color:var(--black);
+}
+#statsInfo strong{
+  font-family:var(--font-display);
+  font-size:22px;
+  font-weight:500;
+  display:block;
+  margin-bottom:2px;
+}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1200px){
+  .container{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:900px){
+  .container{grid-template-columns:repeat(2,1fr);gap:20px 16px}
+  header{grid-template-columns:auto 1fr auto;padding:14px 20px;gap:16px}
+  header .brand{font-size:18px;letter-spacing:2px}
+  main{padding:24px 20px 60px}
+  .category-title{font-size:22px}
+  .admin-content{grid-template-columns:1fr;height:auto;max-height:95vh}
+  .admin-sidebar{
+    flex-direction:row;
+    padding:12px;
+    overflow-x:auto;
+    overflow-y:hidden;
+  }
+  .admin-sidebar h3{display:none}
+  .admin-nav-menu{flex-direction:row;gap:4px;padding:0}
+  .admin-nav-item{white-space:nowrap;font-size:12px;padding:10px 14px}
+  .admin-nav-item.active::before{display:none}
+  .admin-nav-item.active{background:var(--white);color:var(--black)}
+  .admin-body{padding:24px 20px}
+  .grid-form-2{grid-template-columns:1fr}
+  .detail-info-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  header{padding:12px 16px;gap:10px}
+  header .brand{font-size:15px;letter-spacing:1.5px}
+  #buscadorCodigo{padding:11px 42px 11px 42px;font-size:14px !important}
+  .search-icon{left:16px;font-size:14px}
+  .mic-icon{right:14px;width:16px;height:16px}
+  .cart-toggle-btn{width:40px;height:40px;font-size:16px}
+  main{padding:20px 16px 60px}
+  .category-title{font-size:20px;margin-bottom:20px;padding-bottom:14px}
+  .categories-nav{margin-bottom:24px}
+  .categories-nav a{font-size:11px;padding:8px 14px}
+  .container{grid-template-columns:repeat(2,1fr);gap:16px 10px}
+  .card-info{padding:12px 10px 14px}
+  .card h3{font-size:13px;min-height:34px}
+  .card .price{font-size:14px}
+  .card .category-tag{font-size:9px;margin-bottom:4px}
+  .card .product-code{font-size:9px;margin-bottom:4px}
+  .add-btn-floating{width:34px;height:34px;font-size:15px;bottom:10px;right:10px}
+  .cart{max-width:100%}
+  .cart-header{padding:20px}
+  .cart-body{padding:0 20px}
+  .cart-footer{padding:20px}
+  .edit-modal-content,.detail-modal-content{padding:24px 20px}
+  .login-content{padding:36px 24px}
+  .admin-body{padding:20px 16px}
+  .dashboard-card{padding:18px}
+  #tablaInventario{font-size:11px}
+  #tablaInventario th,#tablaInventario td{padding:10px 8px !important}
+}
+
+/* Hide mic icon on very small screens */
+@media(max-width:400px){
+  .mic-icon{display:none}
+  #buscadorCodigo{padding-right:16px}
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--gray)}
+
+/* Selection */
+::selection{background:var(--black);color:var(--white)}
 </style>
 </head>
 <body>
 
 <div class="toast-container" id="toastContainer"></div>
 
+<!-- HEADER -->
 <header>
   <div class="brand" id="storeNameView">LA PERCHA</div>
-  <nav id="navCategorias"><a href="#" class="active" onclick="filtrarCategoria('Todos',this);return false;">Todos</a></nav>
-  <div class="top-bar-buttons"><button onclick="abrirLogin()">🔐 Admin</button></div>
+  <div class="search-wrapper">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="buscadorCodigo" placeholder="Buscar prendas..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="2" width="6" height="12" rx="3"/>
+      <path d="M5 10a7 7 0 0 0 14 0"/>
+      <line x1="12" y1="17" x2="12" y2="22"/>
+    </svg>
+    <div id="resultadoBusqueda"></div>
+  </div>
+  <div class="header-actions">
+    <button class="cart-toggle-btn" id="cartToggleBtn" onclick="toggleCart()" aria-label="Carrito">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <div class="cart-count" id="cartCount">0</div>
+    </button>
+  </div>
 </header>
 
+<!-- NAV CATEGORÍAS -->
+<div style="max-width:1440px;margin:0 auto;padding:24px 32px 0">
+  <nav class="categories-nav" id="navCategorias">
+    <a href="#" class="active" onclick="filtrarCategoria('Todos',this);return false;">Todas</a>
+  </nav>
+</div>
+
 <main>
-  <div class="promo-banner">
+  <div class="promo-banner" style="display:none">
     <h1 id="bannerTitleView">Boutique de Moda Contemporánea</h1>
     <p id="bannerDescView">Elegancia atemporal para cada ocasión</p>
   </div>
   <div class="category-title" id="seccionTitulo">Todas las Prendas</div>
-  <div class="search-wrapper">
-    <span class="search-icon">🔍</span>
-    <input type="text" id="buscadorCodigo" placeholder="Buscar prendas..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-    <div id="resultadoBusqueda"></div>
-  </div>
   <div class="container" id="productos"></div>
 </main>
 
-<button class="cart-toggle-btn" id="cartToggleBtn" onclick="toggleCart()">🛍<div class="cart-count" id="cartCount">0</div></button>
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
 
-<div class="cart" id="cartSidebar">
-  <h2 style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-display);font-weight:400;letter-spacing:1px;margin:0 0 20px 0">Tu Bolsa <button class="close-cart" onclick="toggleCart()">✕</button></h2>
-  <div id="carrito"></div>
-  <h3 style="display:flex;justify-content:space-between;font-family:var(--font-display);font-weight:400;margin-top:20px"><span>Total:</span><span style="color:var(--black);font-weight:700">$<span id="total">0</span></span></h3>
-  <button class="btn-buy" onclick="comprar()">📱 Enviar Pedido por WhatsApp</button>
-</div>
+<!-- CART SIDEBAR -->
+<aside class="cart" id="cartSidebar">
+  <div class="cart-header">
+    <h2>Tu Bolsa</h2>
+    <button class="close-cart" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body" id="carrito"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row"><span>Subtotal</span><span id="total">$0</span></div>
+    <div class="cart-total-row"><span>Envío</span><span style="color:var(--gray)">Por confirmar</span></div>
+    <div class="cart-total-row total"><span>Total</span><span id="total">$0</span></div>
+    <button class="btn-buy" onclick="comprar()">Finalizar Pedido</button>
+  </div>
+</aside>
 
+<!-- LOGIN MODAL -->
 <div class="login-modal" id="loginModal">
   <div class="login-content">
-    <h3>ACCESO PRIVADO</h3>
+    <h3>Acceso Privado</h3>
     <p>Ingresa el PIN de administrador</p>
-    <input type="password" id="adminPassInput" maxlength="5" placeholder="•••••" style="text-align:center;letter-spacing:8px;font-size:18px !important;margin-bottom:15px;padding:14px;border:1px solid var(--gray-border);border-radius:4px;width:100%">
+    <input type="password" id="adminPassInput" maxlength="5" placeholder="•••••" style="text-align:center;letter-spacing:10px;font-size:18px !important;margin-bottom:18px;padding:14px;border:1px solid var(--border);border-radius:4px;width:100%">
     <button class="btn-buy" onclick="verificarPassword()">Ingresar</button>
-    <button style="background:none;border:none;margin-top:12px;color:var(--gray);cursor:pointer;font-size:12px;letter-spacing:1px;text-transform:uppercase" onclick="cerrarLogin()">Cancelar</button>
+    <button style="background:none;border:none;margin-top:14px;color:var(--gray);cursor:pointer;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-family:var(--font-body)" onclick="cerrarLogin()">Cancelar</button>
   </div>
 </div>
 
+<!-- DETAIL MODAL -->
 <div class="detail-modal" id="detailModal">
   <div class="detail-modal-content">
     <div class="detail-modal-header">
@@ -231,68 +1205,70 @@ main{max-width:1400px;margin:0 auto;padding:20px 15px}
     <div class="detail-info-grid">
       <div class="detail-info-box"><div class="label">Código</div><div class="value" id="detailCodigo">-</div></div>
       <div class="detail-info-box"><div class="label">Categoría</div><div class="value" id="detailCategoria">-</div></div>
-      <div class="detail-info-box"><div class="label">Precio</div><div class="value" id="detailPrecio" style="color:var(--black)">-</div></div>
+      <div class="detail-info-box"><div class="label">Precio</div><div class="value price-val" id="detailPrecio">-</div></div>
       <div class="detail-info-box"><div class="label">Stock</div><div class="value" id="detailStock">-</div></div>
     </div>
-    <button class="btn-buy" id="detailAddBtn" onclick="agregarDesdeDetalle()">🛍 Agregar al Carrito</button>
+    <button class="btn-buy" id="detailAddBtn" onclick="agregarDesdeDetalle()">Agregar al Carrito</button>
   </div>
 </div>
 
+<!-- EDIT MODAL -->
 <div class="edit-modal" id="editModal">
   <div class="edit-modal-content">
     <div class="edit-modal-header">
-      <h3>✏️ Editar Producto</h3>
+      <h3>Editar Producto</h3>
       <button class="close-edit-modal" onclick="cerrarModalEdicion()">✕</button>
     </div>
     <div class="form-group">
-      <label>Código *</label>
+      <label>Código</label>
       <input type="text" id="editCodigo" style="text-transform:uppercase">
     </div>
     <div class="form-group">
-      <label>Nombre *</label>
+      <label>Nombre</label>
       <input type="text" id="editNombre">
     </div>
     <div class="grid-form-2">
       <div class="form-group">
-        <label>Precio *</label>
+        <label>Precio</label>
         <input type="text" id="editPrecio" placeholder="85000">
       </div>
       <div class="form-group">
-        <label>Stock *</label>
+        <label>Stock</label>
         <input type="number" id="editStock" min="0">
       </div>
     </div>
     <div class="form-group">
-      <label>Categoría *</label>
+      <label>Categoría</label>
       <select id="editCategoria"></select>
     </div>
     <div class="form-group">
-      <label>🖼️ Imágenes del Producto</label>
-      <div style="background:var(--bg-light);border:1px solid var(--gray-border);border-radius:4px;padding:10px;margin-bottom:10px;font-size:12px;color:#555">
-        💡 Sube varias imágenes del mismo producto. La primera será la principal.
+      <label>Imágenes del Producto</label>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:12px;margin-bottom:12px;font-size:12px;color:#555">
+        Sube varias imágenes del mismo producto. La primera será la principal.
       </div>
-      <input type="file" id="editFileImg" accept="image/*" multiple onchange="subirImagenesEdicion(this)" style="padding:8px;border:1px solid var(--gray-border);border-radius:4px;width:100%;margin-bottom:8px">
+      <input type="file" id="editFileImg" accept="image/*" multiple onchange="subirImagenesEdicion(this)" style="padding:10px;border:1px solid var(--border);border-radius:4px;width:100%;margin-bottom:10px">
       <div class="upload-progress" id="editUploadProgress">
-        <div style="font-size:12px;font-weight:600">📤 Subiendo imágenes...</div>
+        <div style="font-size:12px;font-weight:600">Subiendo imágenes...</div>
         <div class="progress-bar"><div class="progress-fill" id="editProgressFill"></div></div>
-        <div style="font-size:11px;color:var(--gray);margin-top:5px" id="editUploadStatus">Preparando...</div>
+        <div style="font-size:11px;color:var(--gray);margin-top:6px" id="editUploadStatus">Preparando...</div>
       </div>
-      <div style="margin-top:8px;font-size:12px;color:var(--gray)">O pega URLs separadas por coma:</div>
-      <input type="text" id="editUrl" placeholder="https://img1.jpg, https://img2.jpg" style="margin-top:5px">
-      <button type="button" class="sync-btn secondary" style="margin-top:8px;padding:8px;font-size:11px" onclick="agregarUrlsEdicion()">➕ Agregar URLs</button>
+      <div style="margin-top:10px;font-size:12px;color:var(--gray)">O pega URLs separadas por coma:</div>
+      <input type="text" id="editUrl" placeholder="https://img1.jpg, https://img2.jpg" style="margin-top:6px">
+      <button type="button" class="sync-btn secondary" style="margin-top:10px;padding:10px;font-size:11px" onclick="agregarUrlsEdicion()">+ Agregar URLs</button>
       <div class="images-list" id="editImagesList"></div>
     </div>
-    <div style="display:flex;gap:10px;margin-top:20px">
+    <div style="display:flex;gap:10px;margin-top:24px">
       <button class="sync-btn secondary" onclick="cerrarModalEdicion()" style="flex:1">Cancelar</button>
-      <button class="sync-btn primary" onclick="guardarEdicionProducto()" style="flex:1">💾 Guardar</button>
+      <button class="sync-btn primary" onclick="guardarEdicionProducto()" style="flex:1">Guardar</button>
     </div>
   </div>
 </div>
 
+<!-- ADMIN PANEL -->
 <div class="admin-panel" id="adminPanel">
   <div class="admin-content">
     <div class="admin-sidebar">
-      <h3>LA PERCHA</h3>
+      <h3>La Percha</h3>
       <div class="admin-nav-menu">
         <button class="admin-nav-item active" onclick="switchTab('tab-config',this)">⚙️ Configuración API</button>
         <button class="admin-nav-item" onclick="switchTab('tab-sincronizacion',this)">☁️ Sincronización</button>
@@ -301,17 +1277,19 @@ main{max-width:1400px;margin:0 auto;padding:20px 15px}
         <button class="admin-nav-item" onclick="switchTab('tab-categorias',this)">🏷️ Categorías</button>
         <button class="admin-nav-item" onclick="switchTab('tab-inventario',this)">📊 Inventario</button>
       </div>
-      <button class="admin-nav-item" style="color:#ff6b6b;margin-top:auto" onclick="cerrarAdmin()">✕ Salir</button>
+      <button class="admin-nav-item" style="color:#ff8a8a;margin:0 12px" onclick="cerrarAdmin()">✕ Salir</button>
     </div>
-    <div style="display:flex;flex-direction:column;overflow:hidden;background:var(--white)">
-      <div style="padding:18px 25px;border-bottom:1px solid var(--bg-light)">
-        <h2 style="margin:0;font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:1px" id="adminSectionTitle">Configuración API</h2>
+    <div style="display:flex;flex-direction:column;overflow:hidden;background:var(--bg)">
+      <div class="admin-view-header" style="background:var(--white);padding:24px 36px;margin:0;border-bottom:1px solid var(--border)">
+        <h2 id="adminSectionTitle">Configuración API</h2>
+        <p id="adminSectionSub">Gestiona las conexiones y servicios externos</p>
       </div>
       <div class="admin-body">
+
         <div id="tab-config" class="admin-view active">
           <div class="dashboard-card">
-            <h4>🔥 Firebase (Realtime Database)</h4>
-            <p style="font-size:12px;color:var(--gray);margin-bottom:15px">Para sincronizar cambios al instante en todos los dispositivos.</p>
+            <h4>Firebase · Realtime Database</h4>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Conecta tu proyecto de Firebase para sincronizar cambios al instante en todos los dispositivos.</p>
             <div class="form-group">
               <label>API Key</label>
               <input type="text" id="cfgFirebaseApiKey" placeholder="AIzaSy...">
@@ -320,39 +1298,40 @@ main{max-width:1400px;margin:0 auto;padding:20px 15px}
               <label>Database URL</label>
               <input type="text" id="cfgFirebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com">
             </div>
-            <button class="sync-btn primary" onclick="guardarConfigFirebase()">💾 Guardar y Conectar</button>
-            <div id="firebaseStatus" style="margin-top:10px;font-size:12px"></div>
+            <button class="sync-btn primary" onclick="guardarConfigFirebase()">Guardar y Conectar</button>
+            <div id="firebaseStatus" style="margin-top:12px;font-size:12px"></div>
           </div>
           <div class="dashboard-card">
-            <h4>🖼️ ImgBB (Subida de Imágenes)</h4>
-            <p style="font-size:12px;color:var(--gray);margin-bottom:15px">Obtén tu API Key gratis en <a href="https://api.imgbb.com" target="_blank" style="color:var(--black)">api.imgbb.com</a></p>
+            <h4>ImgBB · Subida de Imágenes</h4>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Obtén tu API Key gratuita en <a href="https://api.imgbb.com" target="_blank" style="color:var(--black);text-decoration:underline">api.imgbb.com</a></p>
             <div class="form-group">
               <label>API Key de ImgBB</label>
               <input type="text" id="cfgImgbbKey" placeholder="6d207e02198a847aa98d0a2a901485a5">
             </div>
-            <button class="sync-btn primary" onclick="guardarConfigImgBB()">💾 Guardar ImgBB</button>
-            <div id="imgbbStatus" style="margin-top:10px;font-size:12px"></div>
+            <button class="sync-btn primary" onclick="guardarConfigImgBB()">Guardar ImgBB</button>
+            <div id="imgbbStatus" style="margin-top:12px;font-size:12px"></div>
           </div>
         </div>
 
         <div id="tab-sincronizacion" class="admin-view">
           <div class="dashboard-card">
-            <h4>☁️ Acciones de Nube</h4>
-            <button class="sync-btn primary" onclick="subirDatosANube()">⬆️ Forzar Subida a Firebase</button>
-            <button class="sync-btn secondary" onclick="descargarDatosDeNube()">⬇️ Forzar Descarga de Firebase</button>
+            <h4>Acciones de Nube</h4>
+            <button class="sync-btn primary" onclick="subirDatosANube()">⬆ Forzar Subida a Firebase</button>
+            <button class="sync-btn secondary" onclick="descargarDatosDeNube()">⬇ Forzar Descarga de Firebase</button>
             <button class="sync-btn success" onclick="exportarDatosJSON()">💾 Exportar Respaldo Local</button>
-            <div style="margin-top:15px;padding:12px;background:var(--bg-light);border-radius:4px;font-size:12px">
-              <span id="statsInfo">Cargando...</span>
+            <div style="margin-top:20px;padding:18px;background:var(--bg);border-radius:4px;border:1px solid var(--border)">
+              <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:12px;font-weight:600">Estadísticas</div>
+              <div id="statsInfo">Cargando...</div>
             </div>
           </div>
         </div>
 
         <div id="tab-nuevo" class="admin-view">
           <div class="dashboard-card">
-            <h4>➕ Nuevo Producto</h4>
+            <h4>Nuevo Producto</h4>
             <div class="grid-form-2">
               <div class="form-group">
-                <label>Código *</label>
+                <label>Código</label>
                 <input type="text" id="prodCodigo" placeholder="LP-001" style="text-transform:uppercase">
               </div>
               <div class="form-group">
@@ -361,78 +1340,81 @@ main{max-width:1400px;margin:0 auto;padding:20px 15px}
               </div>
             </div>
             <div class="form-group">
-              <label>Nombre *</label>
+              <label>Nombre</label>
               <input type="text" id="prodNombre" placeholder="Blusa de Seda">
             </div>
             <div class="grid-form-2">
               <div class="form-group">
-                <label>Precio *</label>
+                <label>Precio</label>
                 <input type="text" id="prodPrecio" placeholder="85000">
               </div>
               <div class="form-group">
-                <label>Stock *</label>
+                <label>Stock</label>
                 <input type="number" id="prodStock" value="10" min="0">
               </div>
             </div>
             <div class="form-group">
-              <label>🖼️ Imágenes del Producto</label>
-              <div style="background:var(--bg-light);border:1px solid var(--gray-border);border-radius:4px;padding:12px;margin-bottom:10px;font-size:12px;color:#555">
-                💡 <strong>Sube varias imágenes</strong> del mismo producto. Se guardarán en ImgBB automáticamente.
+              <label>Imágenes del Producto</label>
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:12px;margin-bottom:12px;font-size:12px;color:#555;line-height:1.6">
+                Sube varias imágenes del mismo producto. Se guardarán en ImgBB automáticamente.
               </div>
-              <input type="file" id="prodFileImg" accept="image/*" multiple onchange="subirImagenesProducto(this)" style="padding:10px;border:1px solid var(--gray-border);border-radius:4px;width:100%">
+              <input type="file" id="prodFileImg" accept="image/*" multiple onchange="subirImagenesProducto(this)" style="padding:10px;border:1px solid var(--border);border-radius:4px;width:100%">
               <div class="upload-progress" id="uploadProgress">
-                <div style="font-size:12px;font-weight:600">📤 Subiendo imágenes a ImgBB...</div>
+                <div style="font-size:12px;font-weight:600">Subiendo imágenes a ImgBB...</div>
                 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-                <div style="font-size:11px;color:var(--gray);margin-top:5px" id="uploadStatus">Preparando...</div>
+                <div style="font-size:11px;color:var(--gray);margin-top:6px" id="uploadStatus">Preparando...</div>
               </div>
-              <div style="margin-top:10px;font-size:12px;color:var(--gray)">O pega URLs directas separadas por coma:</div>
-              <input type="text" id="prodUrlImg" placeholder="https://img1.jpg, https://img2.jpg" style="margin-top:5px">
+              <div style="margin-top:12px;font-size:12px;color:var(--gray)">O pega URLs directas separadas por coma:</div>
+              <input type="text" id="prodUrlImg" placeholder="https://img1.jpg, https://img2.jpg" style="margin-top:6px">
               <div class="images-list" id="prodImagesList"></div>
             </div>
-            <button class="btn-buy" onclick="guardarNuevoProducto()">✨ Publicar Producto</button>
+            <button class="btn-buy" onclick="guardarNuevoProducto()">Publicar Producto</button>
           </div>
         </div>
 
         <div id="tab-carga-masiva" class="admin-view">
           <div class="dashboard-card">
-            <h4>📦 Carga Masiva</h4>
-            <input type="file" id="archivoExcel" accept=".xlsx,.xls,.csv" style="padding:10px;border:1px solid var(--gray-border);border-radius:4px;width:100%;margin-bottom:10px">
-            <small style="color:var(--gray)">Columnas: nombre, codigo, categoria, precio, url (separar varias con coma o |), stock</small>
-            <button class="btn-buy" onclick="procesarArchivoExcel()" style="margin-top:10px">📥 Procesar</button>
-            <button class="btn-buy" onclick="descargarPlantillaCSV()" style="background:var(--success);margin-top:10px">⬇️ Descargar Plantilla</button>
-            <div id="resultadoCarga" style="margin-top:15px;padding:15px;border-radius:4px;display:none"></div>
+            <h4>Carga Masiva</h4>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Importa múltiples productos desde un archivo Excel o CSV.</p>
+            <input type="file" id="archivoExcel" accept=".xlsx,.xls,.csv" style="padding:12px;border:1px solid var(--border);border-radius:4px;width:100%;margin-bottom:12px;background:var(--white)">
+            <div style="font-size:12px;color:var(--gray);margin-bottom:16px;line-height:1.6;padding:12px;background:var(--bg);border-radius:4px;border:1px solid var(--border)">
+              <strong style="color:var(--black)">Columnas requeridas:</strong> nombre, codigo, categoria, precio, url (separar varias con coma o |), stock
+            </div>
+            <button class="btn-buy" onclick="procesarArchivoExcel()" style="margin-top:0">Procesar Archivo</button>
+            <button class="btn-buy" onclick="descargarPlantillaCSV()" style="background:var(--white);color:var(--black);border:1px solid var(--black);margin-top:10px">⬇ Descargar Plantilla CSV</button>
+            <div id="resultadoCarga" style="margin-top:18px;padding:16px;border-radius:4px;display:none"></div>
           </div>
         </div>
 
         <div id="tab-categorias" class="admin-view">
           <div class="dashboard-card">
-            <h4>🏷️ Nueva Categoría</h4>
+            <h4>Nueva Categoría</h4>
             <div style="display:flex;gap:10px">
               <input type="text" id="nuevaCategoriaInput" placeholder="Ej: Vestidos" style="flex:1">
-              <button class="sync-btn primary" style="width:auto;padding:12px 20px" onclick="agregarCategoria()">➕</button>
+              <button class="sync-btn primary" style="width:auto;padding:12px 24px;margin:0" onclick="agregarCategoria()">Agregar</button>
             </div>
           </div>
           <div class="dashboard-card">
             <h4>Categorías Existentes</h4>
-            <div id="categoriasGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div>
+            <div id="categoriasGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px"></div>
           </div>
         </div>
 
         <div id="tab-inventario" class="admin-view">
           <div class="dashboard-card">
-            <h4>📊 Inventario Completo</h4>
-            <p style="font-size:12px;color:var(--gray);margin-bottom:15px">💡 Haz clic en ✏️ para editar cualquier campo del producto.</p>
-            <input type="text" id="inventarioBuscador" placeholder="🔍 Buscar..." oninput="filtrarTablaInventario(this.value)" style="width:100%;padding:12px;border-radius:4px;border:1px solid var(--gray-border);margin-bottom:15px">
+            <h4>Inventario Completo</h4>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Gestiona el stock y detalles de cada producto.</p>
+            <input type="text" id="inventarioBuscador" placeholder="Buscar producto..." oninput="filtrarTablaInventario(this.value)" style="width:100%;padding:12px 14px;border-radius:4px;border:1px solid var(--border);margin-bottom:18px">
             <div style="overflow-x:auto">
-              <table style="width:100%;border-collapse:collapse;font-size:12px">
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
                 <thead>
-                  <tr style="background:var(--bg-light)">
-                    <th style="padding:10px;text-align:left">Producto</th>
-                    <th style="padding:10px">Categoría</th>
-                    <th style="padding:10px">Precio</th>
-                    <th style="padding:10px">Stock</th>
-                    <th style="padding:10px">Imgs</th>
-                    <th style="padding:10px">Acciones</th>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Imgs</th>
+                    <th style="text-align:right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="tablaInventario"></tbody>
@@ -440,6 +1422,7 @@ main{max-width:1400px;margin:0 auto;padding:20px 15px}
             </div>
           </div>
         </div>
+
       </div>
     </div>
   </div>
@@ -632,7 +1615,7 @@ function renderListaImagenesProducto(){
   imagenesProductoTemp.forEach((url, idx) => {
     const div = document.createElement('div');
     div.className = 'image-item' + (idx === 0 ? ' main-img' : '');
-    div.innerHTML = `<img src="${url}" alt="img-${idx}"><button class="remove-img-btn" onclick="quitarImagenProducto(${idx})">✕</button><span class="img-index">${idx === 0 ? '👑 Principal' : '#' + (idx + 1)}</span>`;
+    div.innerHTML = `<img src="${url}" alt="img-${idx}"><button class="remove-img-btn" onclick="quitarImagenProducto(${idx})">✕</button><span class="img-index">${idx === 0 ? 'Principal' : '#' + (idx + 1)}</span>`;
     cont.appendChild(div);
   });
 }
@@ -645,7 +1628,7 @@ function renderListaImagenesEdicion(){
   imagenesEdicionTemp.forEach((url, idx) => {
     const div = document.createElement('div');
     div.className = 'image-item' + (idx === 0 ? ' main-img' : '');
-    div.innerHTML = `<img src="${url}" alt="img-${idx}"><button class="remove-img-btn" onclick="quitarImagenEdicion(${idx})">✕</button><span class="img-index">${idx === 0 ? '👑 Principal' : '#' + (idx + 1)}</span>`;
+    div.innerHTML = `<img src="${url}" alt="img-${idx}"><button class="remove-img-btn" onclick="quitarImagenEdicion(${idx})">✕</button><span class="img-index">${idx === 0 ? 'Principal' : '#' + (idx + 1)}</span>`;
     cont.appendChild(div);
   });
 }
@@ -690,7 +1673,7 @@ let productos = JSON.parse(localStorage.getItem('db_prods_lp_v2')) || [
   {id:'3',codigo:"LP-003",nombre:"Vestido Infantil Floral",precio:"$55.000",categoria:"Niños",imagenes:["https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?w=400"],stock:8}
 ];
 let categorias = JSON.parse(localStorage.getItem('db_categorias_lp_v1')) || ['Dama','Caballero','Niños'];
-let tiendaConfig = JSON.parse(localStorage.getItem('db_store_cfg_lp_v2')) || { name:"LA PERCHA", title:"Boutique de Moda Contemporánea", desc:"Elegancia atemporal para cada ocasión.", primaryColor:"#0a0a0a", bgColor:"#e7e7e7" };
+let tiendaConfig = JSON.parse(localStorage.getItem('db_store_cfg_lp_v2')) || { name:"LA PERCHA", title:"Boutique de Moda Contemporánea", desc:"Elegancia atemporal para cada ocasión.", primaryColor:"#111111", bgColor:"#F7F7F7" };
 let carrito = [];
 let categoriaActual = "Todos";
 let productoEditandoIndex = null;
@@ -726,7 +1709,7 @@ function prepararCacheBusqueda(){
 function obtenerImagenPrincipal(p){
   if (p.imagenes && p.imagenes.length > 0) return p.imagenes[0];
   if (p.img) return p.img;
-  return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="%23f5f5f5"/><text x="150" y="150" text-anchor="middle" fill="%23888" font-family="serif" font-size="16">Sin imagen</text></svg>';
+  return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="%23f5f5f5"/><text x="150" y="200" text-anchor="middle" fill="%23999" font-family="serif" font-size="14">Sin imagen</text></svg>';
 }
 
 function renderProductos(lista = null){
@@ -750,7 +1733,7 @@ function renderProductos(lista = null){
       imagenes.forEach((url, i) => { galleryHtml += `<img src="${url}" alt="${p.nombre}" class="${i === 0 ? 'active' : ''}" data-idx="${i}">`; });
       galleryHtml += `<button class="gallery-nav-btn prev" onclick="event.stopPropagation();cambiarImagenCard('${cardId}',-1)">‹</button><button class="gallery-nav-btn next" onclick="event.stopPropagation();cambiarImagenCard('${cardId}',1)">›</button><div class="gallery-dots">${imagenes.map((_, i) => `<span class="dot ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation();irImagenCard('${cardId}',${i})"></span>`).join('')}</div><div class="variant-badge">${imagenes.length} vistas</div></div>`;
     } else { galleryHtml = `<img src="${imagenes[0]}" alt="${p.nombre}">`; }
-    card.innerHTML = `<div class="card-top">${galleryHtml}</div><div class="card-info"><span class="category-tag">${p.categoria}</span><div class="product-code">${p.codigo}</div><h3>${p.nombre}</h3><p class="price">${formatearPrecio(p.precio)}</p><span class="stock-tag">${sinStock ? 'AGOTADO' : p.stock + ' u.'}</span></div><button class="add-btn-floating" onclick="event.stopPropagation();event.preventDefault();${sinStock ? '' : `agregarAlCarro(${realIdx})`}">${sinStock ? '✕' : '+'}</button>`;
+    card.innerHTML = `<div class="card-top">${galleryHtml}</div><div class="card-info"><span class="category-tag">${p.categoria}</span><div class="product-code">${p.codigo}</div><h3>${p.nombre}</h3><p class="price">${formatearPrecio(p.precio)}</p><span class="stock-tag">${sinStock ? 'Agotado' : p.stock + ' disponibles'}</span></div><button class="add-btn-floating" onclick="event.stopPropagation();event.preventDefault();${sinStock ? '' : `agregarAlCarro(${realIdx})`}">${sinStock ? '✕' : '+'}</button>`;
     cont.appendChild(card);
   });
 }
@@ -794,15 +1777,14 @@ function renderCategoriasAdmin(){
   categorias.forEach((c, i) => {
     const count = productos.filter(p => p.categoria === c).length;
     const card = document.createElement('div');
-    card.style.cssText = 'background:var(--bg-light);border:1px solid var(--gray-border);border-radius:4px;padding:15px;text-align:center;position:relative';
-    card.innerHTML = `<button onclick="eliminarCategoria(${i})" style="position:absolute;top:5px;right:5px;background:var(--danger);color:var(--white);border:none;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:12px">✕</button><div style="font-weight:600;font-family:var(--font-display)">${c}</div><div style="font-size:11px;color:var(--gray);margin-top:4px">${count} prendas</div>`;
+    card.innerHTML = `<button onclick="eliminarCategoria(${i})" style="position:absolute;top:10px;right:10px;background:transparent;color:var(--danger);border:1px solid var(--danger);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px;transition:all .2s" onmouseover="this.style.background='var(--danger)';this.style.color='white'" onmouseout="this.style.background='transparent';this.style.color='var(--danger)'">✕</button><div>${c}</div><div>${count} prendas</div>`;
     grid.appendChild(card);
   });
 }
 
 function renderNavCategorias(){
   const nav = document.getElementById('navCategorias');
-  nav.innerHTML = `<a href="#" class="${categoriaActual === 'Todos' ? 'active' : ''}" onclick="filtrarCategoria('Todos',this);return false;">Todos</a>`;
+  nav.innerHTML = `<a href="#" class="${categoriaActual === 'Todos' ? 'active' : ''}" onclick="filtrarCategoria('Todos',this);return false;">Todas</a>`;
   categorias.forEach(c => {
     const a = document.createElement('a');
     a.href = '#';
@@ -838,9 +1820,9 @@ function eliminarCategoria(i){
 
 function filtrarCategoria(cat, elem){
   categoriaActual = cat;
-  document.querySelectorAll('header nav a').forEach(a => a.classList.remove('active'));
+  document.querySelectorAll('#navCategorias a').forEach(a => a.classList.remove('active'));
   elem.classList.add('active');
-  document.getElementById('seccionTitulo').textContent = cat === 'Todos' ? 'Todas las Prendas' : `Categoría: ${cat}`;
+  document.getElementById('seccionTitulo').textContent = cat === 'Todos' ? 'Todas las Prendas' : cat;
   renderProductos();
 }
 
@@ -955,7 +1937,7 @@ function abrirDetalle(index){
   document.getElementById('detailStock').textContent = prod.stock <= 0 ? 'AGOTADO' : prod.stock + ' unidades';
   const addBtn = document.getElementById('detailAddBtn');
   if (prod.stock <= 0) { addBtn.disabled = true; addBtn.style.opacity = '0.5'; addBtn.textContent = 'Sin stock'; }
-  else { addBtn.disabled = false; addBtn.style.opacity = '1'; addBtn.textContent = '🛍 Agregar al Carrito'; }
+  else { addBtn.disabled = false; addBtn.style.opacity = '1'; addBtn.textContent = 'Agregar al Carrito'; }
   detalleImagenActual = 0;
   renderGaleriaDetalle(imagenes);
   document.getElementById('detailModal').style.display = 'flex';
@@ -967,7 +1949,7 @@ function renderGaleriaDetalle(imagenes){
   gallery.innerHTML = '';
   thumbs.innerHTML = '';
   if (imagenes.length > 1) {
-    gallery.innerHTML += `<button class="gallery-nav-btn prev" onclick="cambiarImagenDetalle(-1)">‹</button><button class="gallery-nav-btn next" onclick="cambiarImagenDetalle(1)">›</button>`;
+    gallery.innerHTML += `<button class="gallery-nav-btn prev" onclick="cambiarImagenDetalle(-1)" style="opacity:1">‹</button><button class="gallery-nav-btn next" onclick="cambiarImagenDetalle(1)" style="opacity:1">›</button>`;
   }
   imagenes.forEach((url, i) => {
     const img = document.createElement('img');
@@ -1025,14 +2007,29 @@ function renderInventario(){
   const tbody = document.getElementById('tablaInventario');
   if (!tbody) return;
   if (!productos || productos.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--gray)">No hay productos en el inventario.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:30px;text-align:center;color:var(--gray)">No hay productos en el inventario.</td></tr>';
     return;
   }
   let html = '';
   for (let i = 0; i < productos.length; i++) {
     const p = productos[i];
     const numImgs = (p.imagenes && p.imagenes.length) || 0;
-    html += `<tr id="row-${i}"><td style="padding:10px"><div style="font-weight:600">${p.nombre || 'Sin nombre'}</div><div style="font-size:10px;color:var(--black);letter-spacing:.5px">${p.codigo || 'S/C'}</div></td><td style="padding:10px;text-align:center"><span style="background:var(--bg-light);padding:3px 8px;border-radius:2px;font-size:11px;font-weight:600">${p.categoria || 'General'}</span></td><td style="padding:10px;text-align:center;font-weight:700;font-family:var(--font-display)">${formatearPrecio(p.precio)}</td><td style="padding:10px;text-align:center"><input type="number" value="${p.stock !== undefined ? p.stock : 0}" min="0" onchange="actualizarStockRapido(${i},this.value)" style="width:60px;padding:5px;border-radius:4px;border:1px solid var(--gray-border);text-align:center"></td><td style="padding:10px;text-align:center"><span style="background:var(--bg-light);padding:3px 8px;border-radius:2px;font-size:11px;font-weight:700">🖼️ ${numImgs}</span></td><td style="padding:10px;text-align:center"><button class="btn-action edit" onclick="abrirModalEdicion(${i})">✏️ Editar</button><button class="btn-action delete" onclick="eliminarProducto(${i})">🗑️</button></td></tr>`;
+    html += `<tr id="row-${i}">
+      <td>
+        <div style="font-weight:500;color:var(--black)">${p.nombre || 'Sin nombre'}</div>
+        <div style="font-size:10px;color:var(--gray);letter-spacing:1px;margin-top:3px">${p.codigo || 'S/C'}</div>
+      </td>
+      <td><span style="font-size:11px;color:var(--gray);letter-spacing:1px;text-transform:uppercase">${p.categoria || 'General'}</span></td>
+      <td style="font-weight:500">${formatearPrecio(p.precio)}</td>
+      <td>
+        <input type="number" value="${p.stock !== undefined ? p.stock : 0}" min="0" onchange="actualizarStockRapido(${i},this.value)" style="width:70px;padding:6px 8px;border-radius:4px;border:1px solid var(--border);text-align:center;font-family:var(--font-body)">
+      </td>
+      <td><span style="font-size:11px;color:var(--gray)">${numImgs} img</span></td>
+      <td style="text-align:right">
+        <button class="btn-action edit" onclick="abrirModalEdicion(${i})">Editar</button>
+        <button class="btn-action delete" onclick="eliminarProducto(${i})">Eliminar</button>
+      </td>
+    </tr>`;
   }
   tbody.innerHTML = html;
 }
@@ -1069,7 +2066,13 @@ function filtrarTablaInventario(q){
 function actualizarEstadisticas(){
   const size = new Blob([JSON.stringify(productos)]).size;
   const totalImgs = productos.reduce((acc, p) => acc + ((p.imagenes && p.imagenes.length) || 0), 0);
-  document.getElementById('statsInfo').innerHTML = `📦 <strong>${productos.length}</strong> productos | 🖼️ <strong>${totalImgs}</strong> imágenes | 💾 <strong>${(size/1024).toFixed(1)} KB</strong>`;
+  const totalStock = productos.reduce((acc, p) => acc + (p.stock || 0), 0);
+  document.getElementById('statsInfo').innerHTML = `
+    <div><strong>${productos.length}</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Productos</span></div>
+    <div><strong>${totalImgs}</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Imágenes</span></div>
+    <div><strong>${totalStock}</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Unidades</span></div>
+    <div><strong>${(size/1024).toFixed(1)} KB</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Tamaño</span></div>
+  `;
 }
 
 function exportarDatosJSON(){
@@ -1081,7 +2084,13 @@ function exportarDatosJSON(){
   showToast("💾 Respaldo descargado", "success");
 }
 
-function toggleCart(){ document.getElementById('cartSidebar').classList.toggle('open'); }
+function toggleCart(){
+  const cart = document.getElementById('cartSidebar');
+  const overlay = document.getElementById('cartOverlay');
+  cart.classList.toggle('open');
+  overlay.classList.toggle('open');
+  document.body.style.overflow = cart.classList.contains('open') ? 'hidden' : '';
+}
 
 function agregarAlCarro(i){
   const p = productos[i];
@@ -1095,11 +2104,28 @@ function actualizarCarrito(){
   const div = document.getElementById('carrito');
   div.innerHTML = '';
   let total = 0;
-  carrito.forEach((item, idx) => {
-    div.innerHTML += `<div class="cart-item"><span><b>${item.nombre}</b><br><small style="color:var(--gray)">${formatearPrecio(item.precio)}</small></span><span style="display:flex;align-items:center;gap:8px"><b>${formatearPrecio(item.precio)}</b><button onclick="quitarDelCarro(${idx})">✕</button></span></div>`;
-    total += limpiarPrecio(item.precio);
-  });
-  document.getElementById('total').textContent = total.toLocaleString('es-CO');
+  if (carrito.length === 0) {
+    div.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛍</div><p style="margin:0;font-size:13px">Tu bolsa está vacía</p></div>`;
+  } else {
+    carrito.forEach((item, idx) => {
+      const img = (item.imagenes && item.imagenes[0]) || item.img || '';
+      div.innerHTML += `
+        <div class="cart-item">
+          <div class="cart-item-img">${img ? `<img src="${img}" alt="${item.nombre}">` : ''}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.nombre}</div>
+            <div class="cart-item-price-small">${formatearPrecio(item.precio)}</div>
+          </div>
+          <div class="cart-item-right">
+            <div class="cart-item-total">${formatearPrecio(item.precio)}</div>
+            <button class="cart-item-remove" onclick="quitarDelCarro(${idx})">Eliminar</button>
+          </div>
+        </div>`;
+      total += limpiarPrecio(item.precio);
+    });
+  }
+  const totals = document.querySelectorAll('#total');
+  totals.forEach(t => t.textContent = total.toLocaleString('es-CO'));
   document.getElementById('cartCount').textContent = carrito.length;
 }
 
@@ -1141,10 +2167,10 @@ searchInput.addEventListener('input', (e) => {
   if (!q || q.length < 2) { resDiv.style.display = 'none'; renderProductos(); return; }
   const resultados = productos.filter(p => p._cache && p._cache.includes(q)).slice(0, 10);
   if (resultados.length === 0) {
-    resDiv.innerHTML = '<div style="padding:20px;text-align:center;color:var(--gray)">Sin resultados</div>';
+    resDiv.innerHTML = '<div style="padding:24px;text-align:center;color:var(--gray);font-size:13px">Sin resultados</div>';
     resDiv.style.display = 'block';
   } else {
-    resDiv.innerHTML = resultados.map(p => `<div class="search-result-item" onclick="seleccionarBusqueda('${p.codigo}')"><div><div style="font-weight:700;color:var(--black);font-size:12px;letter-spacing:.5px">${p.codigo}</div><div style="font-size:13px">${p.nombre}</div></div><div style="font-weight:700;font-family:var(--font-display)">${formatearPrecio(p.precio)}</div></div>`).join('');
+    resDiv.innerHTML = resultados.map(p => `<div class="search-result-item" onclick="seleccionarBusqueda('${p.codigo}')"><div><div style="font-weight:600;color:var(--black);font-size:12px;letter-spacing:1px">${p.codigo}</div><div style="font-size:13px;margin-top:2px">${p.nombre}</div></div><div style="font-weight:600;font-family:var(--font-body)">${formatearPrecio(p.precio)}</div></div>`).join('');
     resDiv.style.display = 'block';
   }
 });
@@ -1180,7 +2206,7 @@ function seleccionarBusqueda(codigo){
 const PIN = "55555";
 function abrirLogin(){
   document.getElementById('loginModal').style.display = 'flex';
-  document.getElementById('adminPassInput').focus();
+  setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
 }
 function cerrarLogin(){
   document.getElementById('loginModal').style.display = 'none';
@@ -1190,10 +2216,14 @@ function verificarPassword(){
   if (document.getElementById('adminPassInput').value === PIN) {
     cerrarLogin();
     document.getElementById('adminPanel').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    renderInventario();
+    actualizarEstadisticas();
   } else { showToast("❌ PIN incorrecto", "danger"); }
 }
 function cerrarAdmin(){
   document.getElementById('adminPanel').style.display = 'none';
+  document.body.style.overflow = '';
   renderProductos();
 }
 
@@ -1202,8 +2232,24 @@ function switchTab(id, btn){
   document.querySelectorAll('.admin-nav-item').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  const titles = {'tab-config':'Configuración API','tab-sincronizacion':'Sincronización','tab-nuevo':'Nuevo Producto','tab-carga-masiva':'Carga Masiva','tab-categorias':'Categorías','tab-inventario':'Inventario'};
+  const titles = {
+    'tab-config':'Configuración API',
+    'tab-sincronizacion':'Sincronización',
+    'tab-nuevo':'Nuevo Producto',
+    'tab-carga-masiva':'Carga Masiva',
+    'tab-categorias':'Categorías',
+    'tab-inventario':'Inventario'
+  };
+  const subs = {
+    'tab-config':'Gestiona las conexiones y servicios externos',
+    'tab-sincronizacion':'Sincroniza datos con Firebase y exporta respaldos',
+    'tab-nuevo':'Agrega una nueva prenda al catálogo',
+    'tab-carga-masiva':'Importa múltiples productos desde archivos',
+    'tab-categorias':'Organiza tus productos por categorías',
+    'tab-inventario':'Gestiona stock y detalles de cada producto'
+  };
   document.getElementById('adminSectionTitle').textContent = titles[id] || '';
+  document.getElementById('adminSectionSub').textContent = subs[id] || '';
   if (id === 'tab-inventario') renderInventario();
   if (id === 'tab-categorias') renderCategoriasAdmin();
   if (id === 'tab-sincronizacion') actualizarEstadisticas();
@@ -1264,7 +2310,6 @@ function descargarPlantillaCSV(){
 // 5 toques en el carrito para abrir admin
 let cartTapCount = 0, cartTapTimer = null;
 document.getElementById('cartToggleBtn').addEventListener('click', function(e){
-  // Si el admin ya está abierto, ignoramos el contador
   if (document.getElementById('adminPanel').style.display === 'flex') return;
   cartTapCount++;
   clearTimeout(cartTapTimer);
@@ -1276,6 +2321,8 @@ document.getElementById('cartToggleBtn').addEventListener('click', function(e){
     clearTimeout(cartTapTimer);
     cartTapCount = 0;
     document.getElementById('cartSidebar').classList.remove('open');
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.body.style.overflow = '';
     abrirLogin();
   }
 });
@@ -1298,6 +2345,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderNavCategorias();
   renderProductos();
   actualizarEstadisticas();
+  actualizarCarrito();
 });
 </script>
 </body>
