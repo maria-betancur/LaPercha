@@ -7,7 +7,6 @@
 <title>LA PERCHA — Boutique</title>
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.0.19/index.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/index.min.css" rel="stylesheet">
-<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
@@ -133,6 +132,22 @@ header .brand{
 .search-result-item:hover{background:var(--bg)}
 
 .header-actions{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.admin-toggle-btn{
+  position:relative;
+  background:transparent;
+  color:var(--black);
+  border:1px solid var(--border);
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  transition:all .2s var(--ease);
+}
+.admin-toggle-btn:hover{background:var(--black);color:var(--white);border-color:var(--black)}
 .cart-toggle-btn{
   position:relative;
   background:transparent;
@@ -651,7 +666,7 @@ header nav{display:none}
   height:95vh;
   border-radius:4px;
   display:grid;
-  grid-template-columns:260px 1fr;
+  grid-template-columns:240px 1fr;
   overflow:hidden;
   box-shadow:0 30px 80px rgba(0,0,0,.3);
 }
@@ -702,15 +717,6 @@ header nav{display:none}
 }
 .admin-nav-item:hover{background:rgba(255,255,255,.05);color:var(--white)}
 .admin-nav-item.active{background:rgba(255,255,255,.1);color:var(--white)}
-.admin-nav-item.active::before{
-  content:'';
-  position:absolute;
-  left:0;
-  width:3px;
-  height:24px;
-  background:var(--white);
-  border-radius:0 2px 2px 0;
-}
 .admin-nav-item{position:relative}
 
 .admin-body{
@@ -1031,21 +1037,41 @@ header nav{display:none}
   text-transform:uppercase !important;
 }
 
-/* Stats info */
-#statsInfo{
+/* Add product toolbar */
+.admin-toolbar{
   display:flex;
-  gap:20px;
+  gap:12px;
+  align-items:center;
+  margin-bottom:20px;
   flex-wrap:wrap;
-  font-size:13px;
-  color:var(--black);
 }
-#statsInfo strong{
-  font-family:var(--font-display);
-  font-size:22px;
-  font-weight:500;
-  display:block;
-  margin-bottom:2px;
+.admin-toolbar input{
+  flex:1;
+  min-width:200px;
+  padding:11px 14px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--white);
+  font-family:var(--font-body);
+  font-size:14px !important;
 }
+.admin-toolbar input:focus{outline:none;border-color:var(--black)}
+.btn-add-product{
+  background:var(--black);
+  color:var(--white);
+  border:none;
+  padding:11px 20px;
+  border-radius:4px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:var(--font-body);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  font-size:11px;
+  white-space:nowrap;
+  transition:all .2s var(--ease);
+}
+.btn-add-product:hover{background:#333}
 
 /* ============ RESPONSIVE ============ */
 @media(max-width:1200px){
@@ -1079,7 +1105,7 @@ header nav{display:none}
   #buscadorCodigo{padding:11px 42px 11px 42px;font-size:14px !important}
   .search-icon{left:16px;font-size:14px}
   .mic-icon{right:14px;width:16px;height:16px}
-  .cart-toggle-btn{width:40px;height:40px;font-size:16px}
+  .cart-toggle-btn,.admin-toggle-btn{width:40px;height:40px;font-size:16px}
   main{padding:20px 16px 60px}
   .category-title{font-size:20px;margin-bottom:20px;padding-bottom:14px}
   .categories-nav{margin-bottom:24px}
@@ -1101,6 +1127,9 @@ header nav{display:none}
   .dashboard-card{padding:18px}
   #tablaInventario{font-size:11px}
   #tablaInventario th,#tablaInventario td{padding:10px 8px !important}
+  .admin-toolbar{flex-direction:column;align-items:stretch}
+  .admin-toolbar input{min-width:0}
+  .btn-add-product{width:100%;text-align:center}
 }
 
 /* Hide mic icon on very small screens */
@@ -1137,6 +1166,12 @@ header nav{display:none}
     <div id="resultadoBusqueda"></div>
   </div>
   <div class="header-actions">
+    <button class="admin-toggle-btn" id="adminToggleBtn" onclick="abrirLogin()" aria-label="Administración" title="Administración">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </button>
     <button class="cart-toggle-btn" id="cartToggleBtn" onclick="toggleCart()" aria-label="Carrito">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
@@ -1185,9 +1220,9 @@ header nav{display:none}
 <!-- LOGIN MODAL -->
 <div class="login-modal" id="loginModal">
   <div class="login-content">
-    <h3>Acceso Privado</h3>
-    <p>Ingresa el PIN de administrador</p>
-    <input type="password" id="adminPassInput" maxlength="5" placeholder="•••••" style="text-align:center;letter-spacing:10px;font-size:18px !important;margin-bottom:18px;padding:14px;border:1px solid var(--border);border-radius:4px;width:100%">
+    <h3>Administración</h3>
+    <p>Ingresa tu contraseña</p>
+    <input type="password" id="adminPassInput" placeholder="Contraseña" style="text-align:center;letter-spacing:4px;font-size:16px !important;margin-bottom:18px;padding:14px;border:1px solid var(--border);border-radius:4px;width:100%" onkeydown="if(event.key==='Enter')verificarPassword()">
     <button class="btn-buy" onclick="verificarPassword()">Ingresar</button>
     <button style="background:none;border:none;margin-top:14px;color:var(--gray);cursor:pointer;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-family:var(--font-body)" onclick="cerrarLogin()">Cancelar</button>
   </div>
@@ -1216,7 +1251,7 @@ header nav{display:none}
 <div class="edit-modal" id="editModal">
   <div class="edit-modal-content">
     <div class="edit-modal-header">
-      <h3>Editar Producto</h3>
+      <h3 id="editModalTitle">Editar Producto</h3>
       <button class="close-edit-modal" onclick="cerrarModalEdicion()">✕</button>
     </div>
     <div class="form-group">
@@ -1270,141 +1305,27 @@ header nav{display:none}
     <div class="admin-sidebar">
       <h3>La Percha</h3>
       <div class="admin-nav-menu">
-        <button class="admin-nav-item active" onclick="switchTab('tab-config',this)">⚙️ Configuración API</button>
-        <button class="admin-nav-item" onclick="switchTab('tab-sincronizacion',this)">☁️ Sincronización</button>
-        <button class="admin-nav-item" onclick="switchTab('tab-nuevo',this)">➕ Nuevo Producto</button>
-        <button class="admin-nav-item" onclick="switchTab('tab-carga-masiva',this)">📦 Carga Masiva</button>
+        <button class="admin-nav-item active" onclick="switchTab('tab-productos',this)">📋 Productos</button>
         <button class="admin-nav-item" onclick="switchTab('tab-categorias',this)">🏷️ Categorías</button>
-        <button class="admin-nav-item" onclick="switchTab('tab-inventario',this)">📊 Inventario</button>
+        <button class="admin-nav-item" onclick="switchTab('tab-config',this)">⚙️ Configuración</button>
       </div>
-      <button class="admin-nav-item" style="color:#ff8a8a;margin:0 12px" onclick="cerrarAdmin()">✕ Salir</button>
+      <button class="admin-nav-item" style="color:#ff8a8a;margin:0 12px" onclick="cerrarAdmin()">✕ Cerrar Sesión</button>
     </div>
     <div style="display:flex;flex-direction:column;overflow:hidden;background:var(--bg)">
       <div class="admin-view-header" style="background:var(--white);padding:24px 36px;margin:0;border-bottom:1px solid var(--border)">
-        <h2 id="adminSectionTitle">Configuración API</h2>
-        <p id="adminSectionSub">Gestiona las conexiones y servicios externos</p>
+        <h2 id="adminSectionTitle">Productos</h2>
+        <p id="adminSectionSub">Gestiona el catálogo de prendas</p>
       </div>
       <div class="admin-body">
 
-        <div id="tab-config" class="admin-view active">
+        <!-- TAB PRODUCTOS -->
+        <div id="tab-productos" class="admin-view active">
           <div class="dashboard-card">
-            <h4>Firebase · Realtime Database</h4>
-            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Conecta tu proyecto de Firebase para sincronizar cambios al instante en todos los dispositivos.</p>
-            <div class="form-group">
-              <label>API Key</label>
-              <input type="text" id="cfgFirebaseApiKey" placeholder="AIzaSy...">
+            <h4>Inventario de Productos</h4>
+            <div class="admin-toolbar">
+              <input type="text" id="inventarioBuscador" placeholder="Buscar por nombre, código o categoría..." oninput="filtrarTablaInventario(this.value)">
+              <button class="btn-add-product" onclick="abrirNuevoProducto()">+ Agregar</button>
             </div>
-            <div class="form-group">
-              <label>Database URL</label>
-              <input type="text" id="cfgFirebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com">
-            </div>
-            <button class="sync-btn primary" onclick="guardarConfigFirebase()">Guardar y Conectar</button>
-            <div id="firebaseStatus" style="margin-top:12px;font-size:12px"></div>
-          </div>
-          <div class="dashboard-card">
-            <h4>ImgBB · Subida de Imágenes</h4>
-            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Obtén tu API Key gratuita en <a href="https://api.imgbb.com" target="_blank" style="color:var(--black);text-decoration:underline">api.imgbb.com</a></p>
-            <div class="form-group">
-              <label>API Key de ImgBB</label>
-              <input type="text" id="cfgImgbbKey" placeholder="6d207e02198a847aa98d0a2a901485a5">
-            </div>
-            <button class="sync-btn primary" onclick="guardarConfigImgBB()">Guardar ImgBB</button>
-            <div id="imgbbStatus" style="margin-top:12px;font-size:12px"></div>
-          </div>
-        </div>
-
-        <div id="tab-sincronizacion" class="admin-view">
-          <div class="dashboard-card">
-            <h4>Acciones de Nube</h4>
-            <button class="sync-btn primary" onclick="subirDatosANube()">⬆ Forzar Subida a Firebase</button>
-            <button class="sync-btn secondary" onclick="descargarDatosDeNube()">⬇ Forzar Descarga de Firebase</button>
-            <button class="sync-btn success" onclick="exportarDatosJSON()">💾 Exportar Respaldo Local</button>
-            <div style="margin-top:20px;padding:18px;background:var(--bg);border-radius:4px;border:1px solid var(--border)">
-              <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:12px;font-weight:600">Estadísticas</div>
-              <div id="statsInfo">Cargando...</div>
-            </div>
-          </div>
-        </div>
-
-        <div id="tab-nuevo" class="admin-view">
-          <div class="dashboard-card">
-            <h4>Nuevo Producto</h4>
-            <div class="grid-form-2">
-              <div class="form-group">
-                <label>Código</label>
-                <input type="text" id="prodCodigo" placeholder="LP-001" style="text-transform:uppercase">
-              </div>
-              <div class="form-group">
-                <label>Categoría</label>
-                <select id="prodCategoria"></select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Nombre</label>
-              <input type="text" id="prodNombre" placeholder="Blusa de Seda">
-            </div>
-            <div class="grid-form-2">
-              <div class="form-group">
-                <label>Precio</label>
-                <input type="text" id="prodPrecio" placeholder="85000">
-              </div>
-              <div class="form-group">
-                <label>Stock</label>
-                <input type="number" id="prodStock" value="10" min="0">
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Imágenes del Producto</label>
-              <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:12px;margin-bottom:12px;font-size:12px;color:#555;line-height:1.6">
-                Sube varias imágenes del mismo producto. Se guardarán en ImgBB automáticamente.
-              </div>
-              <input type="file" id="prodFileImg" accept="image/*" multiple onchange="subirImagenesProducto(this)" style="padding:10px;border:1px solid var(--border);border-radius:4px;width:100%">
-              <div class="upload-progress" id="uploadProgress">
-                <div style="font-size:12px;font-weight:600">Subiendo imágenes a ImgBB...</div>
-                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-                <div style="font-size:11px;color:var(--gray);margin-top:6px" id="uploadStatus">Preparando...</div>
-              </div>
-              <div style="margin-top:12px;font-size:12px;color:var(--gray)">O pega URLs directas separadas por coma:</div>
-              <input type="text" id="prodUrlImg" placeholder="https://img1.jpg, https://img2.jpg" style="margin-top:6px">
-              <div class="images-list" id="prodImagesList"></div>
-            </div>
-            <button class="btn-buy" onclick="guardarNuevoProducto()">Publicar Producto</button>
-          </div>
-        </div>
-
-        <div id="tab-carga-masiva" class="admin-view">
-          <div class="dashboard-card">
-            <h4>Carga Masiva</h4>
-            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Importa múltiples productos desde un archivo Excel o CSV.</p>
-            <input type="file" id="archivoExcel" accept=".xlsx,.xls,.csv" style="padding:12px;border:1px solid var(--border);border-radius:4px;width:100%;margin-bottom:12px;background:var(--white)">
-            <div style="font-size:12px;color:var(--gray);margin-bottom:16px;line-height:1.6;padding:12px;background:var(--bg);border-radius:4px;border:1px solid var(--border)">
-              <strong style="color:var(--black)">Columnas requeridas:</strong> nombre, codigo, categoria, precio, url (separar varias con coma o |), stock
-            </div>
-            <button class="btn-buy" onclick="procesarArchivoExcel()" style="margin-top:0">Procesar Archivo</button>
-            <button class="btn-buy" onclick="descargarPlantillaCSV()" style="background:var(--white);color:var(--black);border:1px solid var(--black);margin-top:10px">⬇ Descargar Plantilla CSV</button>
-            <div id="resultadoCarga" style="margin-top:18px;padding:16px;border-radius:4px;display:none"></div>
-          </div>
-        </div>
-
-        <div id="tab-categorias" class="admin-view">
-          <div class="dashboard-card">
-            <h4>Nueva Categoría</h4>
-            <div style="display:flex;gap:10px">
-              <input type="text" id="nuevaCategoriaInput" placeholder="Ej: Vestidos" style="flex:1">
-              <button class="sync-btn primary" style="width:auto;padding:12px 24px;margin:0" onclick="agregarCategoria()">Agregar</button>
-            </div>
-          </div>
-          <div class="dashboard-card">
-            <h4>Categorías Existentes</h4>
-            <div id="categoriasGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px"></div>
-          </div>
-        </div>
-
-        <div id="tab-inventario" class="admin-view">
-          <div class="dashboard-card">
-            <h4>Inventario Completo</h4>
-            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Gestiona el stock y detalles de cada producto.</p>
-            <input type="text" id="inventarioBuscador" placeholder="Buscar producto..." oninput="filtrarTablaInventario(this.value)" style="width:100%;padding:12px 14px;border-radius:4px;border:1px solid var(--border);margin-bottom:18px">
             <div style="overflow-x:auto">
               <table style="width:100%;border-collapse:collapse;font-size:13px">
                 <thead>
@@ -1419,6 +1340,58 @@ header nav{display:none}
                 </thead>
                 <tbody id="tablaInventario"></tbody>
               </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB CATEGORÍAS -->
+        <div id="tab-categorias" class="admin-view">
+          <div class="dashboard-card">
+            <h4>Nueva Categoría</h4>
+            <div style="display:flex;gap:10px">
+              <input type="text" id="nuevaCategoriaInput" placeholder="Ej: Vestidos" style="flex:1" onkeydown="if(event.key==='Enter')agregarCategoria()">
+              <button class="sync-btn primary" style="width:auto;padding:12px 24px;margin:0" onclick="agregarCategoria()">Agregar</button>
+            </div>
+          </div>
+          <div class="dashboard-card">
+            <h4>Categorías Existentes</h4>
+            <div id="categoriasGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px"></div>
+          </div>
+        </div>
+
+        <!-- TAB CONFIGURACIÓN -->
+        <div id="tab-config" class="admin-view">
+          <div class="dashboard-card">
+            <h4>Firebase · Sincronización</h4>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Conecta tu proyecto de Firebase para sincronizar cambios al instante.</p>
+            <div class="form-group">
+              <label>API Key</label>
+              <input type="text" id="cfgFirebaseApiKey" placeholder="AIzaSy...">
+            </div>
+            <div class="form-group">
+              <label>Database URL</label>
+              <input type="text" id="cfgFirebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com">
+            </div>
+            <button class="sync-btn primary" onclick="guardarConfigFirebase()">Guardar y Conectar</button>
+            <div id="firebaseStatus" style="margin-top:12px;font-size:12px"></div>
+          </div>
+          <div class="dashboard-card">
+            <h4>ImgBB · Imágenes</h4>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Obtén tu API Key gratuita en <a href="https://api.imgbb.com" target="_blank" style="color:var(--black);text-decoration:underline">api.imgbb.com</a></p>
+            <div class="form-group">
+              <label>API Key de ImgBB</label>
+              <input type="text" id="cfgImgbbKey" placeholder="6d207e02198a847aa98d0a2a901485a5">
+            </div>
+            <button class="sync-btn primary" onclick="guardarConfigImgBB()">Guardar ImgBB</button>
+            <div id="imgbbStatus" style="margin-top:12px;font-size:12px"></div>
+          </div>
+          <div class="dashboard-card">
+            <h4>Respaldo</h4>
+            <p style="font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6">Descarga una copia de seguridad de todos los datos.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="sync-btn primary" onclick="subirDatosANube()" style="flex:1;min-width:140px">⬆ Subir a Firebase</button>
+              <button class="sync-btn secondary" onclick="descargarDatosDeNube()" style="flex:1;min-width:140px">⬇ Descargar de Firebase</button>
+              <button class="sync-btn success" onclick="exportarDatosJSON()" style="flex:1;min-width:140px">💾 Exportar JSON</button>
             </div>
           </div>
         </div>
@@ -1501,7 +1474,6 @@ async function subirDatosANube(){
     localStorage.setItem('last_local_update_lp', Date.now().toString());
     await db.ref('datos').set(datos);
     showToast("✅ Datos guardados en la nube", "success");
-    actualizarEstadisticas();
   } catch (error) { showToast("❌ Error: " + error.message, "danger"); }
 }
 
@@ -1767,8 +1739,11 @@ function irImagenCard(cardId, idx){
 
 function renderSelectCategorias(){
   const sel = document.getElementById('prodCategoria');
-  sel.innerHTML = '';
-  categorias.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+  const selEdit = document.getElementById('editCategoria');
+  if (sel) {
+    sel.innerHTML = '';
+    categorias.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+  }
 }
 
 function renderCategoriasAdmin(){
@@ -1810,10 +1785,11 @@ function agregarCategoria(){
 function eliminarCategoria(i){
   const c = categorias[i];
   if (productos.some(p => p.categoria === c)) { showToast("⚠️ Tiene productos asignados", "danger"); return; }
-  if (confirm(`¿Eliminar "${c}"?`)) {
+  if (confirm(`¿Eliminar la categoría "${c}"?`)) {
     categorias.splice(i, 1);
     localStorage.setItem('db_categorias_lp_v1', JSON.stringify(categorias));
     renderSelectCategorias(); renderCategoriasAdmin(); renderNavCategorias();
+    showToast("✅ Categoría eliminada", "success");
     if (db) subirDatosANube();
   }
 }
@@ -1826,13 +1802,35 @@ function filtrarCategoria(cat, elem){
   renderProductos();
 }
 
+function abrirNuevoProducto(){
+  productoEditandoIndex = null;
+  document.getElementById('editModalTitle').textContent = 'Nuevo Producto';
+  document.getElementById('editCodigo').value = '';
+  document.getElementById('editNombre').value = '';
+  document.getElementById('editPrecio').value = '';
+  document.getElementById('editStock').value = '10';
+  const select = document.getElementById('editCategoria');
+  select.innerHTML = '';
+  categorias.forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat; option.textContent = cat;
+    select.appendChild(option);
+  });
+  imagenesEdicionTemp = [];
+  renderListaImagenesEdicion();
+  document.getElementById('editUrl').value = '';
+  document.getElementById('editFileImg').value = '';
+  document.getElementById('editModal').style.display = 'flex';
+}
+
 async function guardarNuevoProducto(){
-  const codigo = document.getElementById('prodCodigo').value.trim().toUpperCase();
-  const nombre = document.getElementById('prodNombre').value.trim();
-  const precio = document.getElementById('prodPrecio').value;
-  const stock = parseInt(document.getElementById('prodStock').value) || 0;
-  const urlsInput = document.getElementById('prodUrlImg').value.trim();
-  let imagenes = [...imagenesProductoTemp];
+  const codigo = document.getElementById('editCodigo').value.trim().toUpperCase();
+  const nombre = document.getElementById('editNombre').value.trim();
+  const precio = document.getElementById('editPrecio').value;
+  const stock = parseInt(document.getElementById('editStock').value) || 0;
+  const categoria = document.getElementById('editCategoria').value;
+  const urlsInput = document.getElementById('editUrl').value.trim();
+  let imagenes = [...imagenesEdicionTemp];
   if (urlsInput) {
     const extras = urlsInput.split(/[,\n|]/).map(u => u.trim()).filter(u => u && u.startsWith('http'));
     imagenes = [...imagenes, ...extras];
@@ -1843,20 +1841,15 @@ async function guardarNuevoProducto(){
   productos.unshift({
     id: Date.now().toString(), codigo, nombre,
     precio: formatearPrecio(precio),
-    categoria: document.getElementById('prodCategoria').value,
+    categoria: categoria,
     imagenes: imagenes.length > 0 ? imagenes : [obtenerImagenPrincipal({})],
     stock
   });
   localStorage.setItem('db_prods_lp_v2', JSON.stringify(productos));
   prepararCacheBusqueda();
   renderProductos();
-  document.getElementById('prodCodigo').value = '';
-  document.getElementById('prodNombre').value = '';
-  document.getElementById('prodPrecio').value = '';
-  document.getElementById('prodStock').value = '10';
-  document.getElementById('prodUrlImg').value = '';
-  imagenesProductoTemp = [];
-  renderListaImagenesProducto();
+  renderInventario();
+  cerrarModalEdicion();
   showToast(`✅ ${nombre} publicado`, "success");
   if (db) await subirDatosANube();
 }
@@ -1865,6 +1858,7 @@ function abrirModalEdicion(index){
   if (index === undefined || index === null || !productos[index]) { showToast("⚠️ Error al abrir el producto", "danger"); return; }
   productoEditandoIndex = index;
   const prod = productos[index];
+  document.getElementById('editModalTitle').textContent = 'Editar Producto';
   document.getElementById('editCodigo').value = prod.codigo || '';
   document.getElementById('editNombre').value = prod.nombre || '';
   document.getElementById('editPrecio').value = limpiarPrecio(prod.precio) || '';
@@ -1881,6 +1875,7 @@ function abrirModalEdicion(index){
   if (imagenesEdicionTemp.length === 0 && prod.img) imagenesEdicionTemp = [prod.img];
   renderListaImagenesEdicion();
   document.getElementById('editUrl').value = '';
+  document.getElementById('editFileImg').value = '';
   document.getElementById('editModal').style.display = 'flex';
 }
 
@@ -1894,7 +1889,10 @@ function cerrarModalEdicion(){
 }
 
 async function guardarEdicionProducto(){
-  if (productoEditandoIndex === null) return;
+  if (productoEditandoIndex === null) {
+    await guardarNuevoProducto();
+    return;
+  }
   const codigo = document.getElementById('editCodigo').value.trim().toUpperCase();
   const nombre = document.getElementById('editNombre').value.trim();
   const precio = document.getElementById('editPrecio').value;
@@ -2043,13 +2041,14 @@ async function actualizarStockRapido(i, val){
 }
 
 async function eliminarProducto(i){
-  if (confirm("¿Eliminar este producto?")) {
+  const p = productos[i];
+  if (confirm(`¿Eliminar "${p.nombre}"?\n\nEsta acción no se puede deshacer.`)) {
     productos.splice(i, 1);
     localStorage.setItem('db_prods_lp_v2', JSON.stringify(productos));
     prepararCacheBusqueda();
     renderProductos();
     renderInventario();
-    showToast("🗑️ Eliminado", "danger");
+    showToast("🗑️ Producto eliminado", "danger");
     if (db) await subirDatosANube();
   }
 }
@@ -2061,18 +2060,6 @@ function filtrarTablaInventario(q){
     const row = document.getElementById(`row-${i}`);
     if (row) row.style.display = (p.nombre.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q)) ? '' : 'none';
   }
-}
-
-function actualizarEstadisticas(){
-  const size = new Blob([JSON.stringify(productos)]).size;
-  const totalImgs = productos.reduce((acc, p) => acc + ((p.imagenes && p.imagenes.length) || 0), 0);
-  const totalStock = productos.reduce((acc, p) => acc + (p.stock || 0), 0);
-  document.getElementById('statsInfo').innerHTML = `
-    <div><strong>${productos.length}</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Productos</span></div>
-    <div><strong>${totalImgs}</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Imágenes</span></div>
-    <div><strong>${totalStock}</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Unidades</span></div>
-    <div><strong>${(size/1024).toFixed(1)} KB</strong><span style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)">Tamaño</span></div>
-  `;
 }
 
 function exportarDatosJSON(){
@@ -2203,7 +2190,17 @@ function seleccionarBusqueda(codigo){
   }
 }
 
-const PIN = "55555";
+// ============ AUTENTICACIÓN ============
+// La contraseña se valida mediante hash para no exponerla en el código fuente.
+const ADMIN_HASH = -1924758194;
+function hashPwd(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h * 31 + s.charCodeAt(i)) | 0;
+  }
+  return h;
+}
+
 function abrirLogin(){
   document.getElementById('loginModal').style.display = 'flex';
   setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
@@ -2213,18 +2210,23 @@ function cerrarLogin(){
   document.getElementById('adminPassInput').value = '';
 }
 function verificarPassword(){
-  if (document.getElementById('adminPassInput').value === PIN) {
+  const input = document.getElementById('adminPassInput').value;
+  if (hashPwd(input) === ADMIN_HASH) {
     cerrarLogin();
     document.getElementById('adminPanel').style.display = 'flex';
     document.body.style.overflow = 'hidden';
     renderInventario();
-    actualizarEstadisticas();
-  } else { showToast("❌ PIN incorrecto", "danger"); }
+  } else {
+    showToast("❌ Contraseña incorrecta", "danger");
+    document.getElementById('adminPassInput').value = '';
+    document.getElementById('adminPassInput').focus();
+  }
 }
 function cerrarAdmin(){
   document.getElementById('adminPanel').style.display = 'none';
   document.body.style.overflow = '';
   renderProductos();
+  showToast("👋 Sesión cerrada", "success");
 }
 
 function switchTab(id, btn){
@@ -2233,26 +2235,19 @@ function switchTab(id, btn){
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
   const titles = {
-    'tab-config':'Configuración API',
-    'tab-sincronizacion':'Sincronización',
-    'tab-nuevo':'Nuevo Producto',
-    'tab-carga-masiva':'Carga Masiva',
+    'tab-productos':'Productos',
     'tab-categorias':'Categorías',
-    'tab-inventario':'Inventario'
+    'tab-config':'Configuración'
   };
   const subs = {
-    'tab-config':'Gestiona las conexiones y servicios externos',
-    'tab-sincronizacion':'Sincroniza datos con Firebase y exporta respaldos',
-    'tab-nuevo':'Agrega una nueva prenda al catálogo',
-    'tab-carga-masiva':'Importa múltiples productos desde archivos',
+    'tab-productos':'Gestiona el catálogo de prendas',
     'tab-categorias':'Organiza tus productos por categorías',
-    'tab-inventario':'Gestiona stock y detalles de cada producto'
+    'tab-config':'Conexiones y servicios externos'
   };
   document.getElementById('adminSectionTitle').textContent = titles[id] || '';
   document.getElementById('adminSectionSub').textContent = subs[id] || '';
-  if (id === 'tab-inventario') renderInventario();
+  if (id === 'tab-productos') renderInventario();
   if (id === 'tab-categorias') renderCategoriasAdmin();
-  if (id === 'tab-sincronizacion') actualizarEstadisticas();
 }
 
 function syncTiendaUI(){
@@ -2260,72 +2255,6 @@ function syncTiendaUI(){
   document.getElementById('bannerTitleView').textContent = tiendaConfig.title;
   document.getElementById('bannerDescView').textContent = tiendaConfig.desc;
 }
-
-function procesarArchivoExcel(){
-  const file = document.getElementById('archivoExcel').files[0];
-  if (!file) { showToast("⚠️ Selecciona archivo", "warning"); return; }
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    try {
-      const wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
-      const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-      let creados = 0, actualizados = 0;
-      data.forEach(row => {
-        if (!row.nombre || !row.codigo) return;
-        let urlsRaw = (row.url || row.img || row.imagenes || '').toString().trim();
-        let imagenes = urlsRaw.split(/[,\n|;]/).map(u => u.trim()).filter(u => u && u.startsWith('http'));
-        if (imagenes.length === 0) imagenes = [obtenerImagenPrincipal({})];
-        const limpio = {
-          id: Date.now().toString() + Math.random(),
-          codigo: row.codigo.toString().trim().toUpperCase(),
-          nombre: row.nombre.toString().trim(),
-          categoria: (row.categoria || 'General').toString().trim(),
-          precio: formatearPrecio(limpiarPrecio(row.precio)),
-          imagenes: imagenes,
-          stock: parseInt(row.stock) || 0
-        };
-        const existe = productos.find(p => p.codigo === limpio.codigo);
-        if (existe) { Object.assign(existe, limpio); actualizados++; }
-        else { productos.unshift(limpio); creados++; }
-      });
-      localStorage.setItem('db_prods_lp_v2', JSON.stringify(productos));
-      prepararCacheBusqueda();
-      renderProductos();
-      showToast(`✅ ${creados} creados, ${actualizados} actualizados`, "success");
-      if (db) await subirDatosANube();
-    } catch (err) { showToast("❌ Error: " + err.message, "danger"); }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
-function descargarPlantillaCSV(){
-  const csv = `nombre,codigo,categoria,precio,url,stock\nBlusa de Seda Elegante,LP-001,Dama,85000,https://ejemplo.com/blusa1.jpg|https://ejemplo.com/blusa2.jpg,15\nCamisa Oxford Clásica,LP-002,Caballero,72000,https://ejemplo.com/camisa.jpg,10`;
-  const blob = new Blob([csv], {type: 'text/csv'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'plantilla_lapercha.csv';
-  a.click();
-}
-
-// 5 toques en el carrito para abrir admin
-let cartTapCount = 0, cartTapTimer = null;
-document.getElementById('cartToggleBtn').addEventListener('click', function(e){
-  if (document.getElementById('adminPanel').style.display === 'flex') return;
-  cartTapCount++;
-  clearTimeout(cartTapTimer);
-  cartTapTimer = setTimeout(() => {
-    if (cartTapCount < 5) toggleCart();
-    cartTapCount = 0;
-  }, 1500);
-  if (cartTapCount >= 5) {
-    clearTimeout(cartTapTimer);
-    cartTapCount = 0;
-    document.getElementById('cartSidebar').classList.remove('open');
-    document.getElementById('cartOverlay').classList.remove('open');
-    document.body.style.overflow = '';
-    abrirLogin();
-  }
-});
 
 window.addEventListener('DOMContentLoaded', () => {
   if (FIREBASE_CONFIG.apiKey) document.getElementById('cfgFirebaseApiKey').value = FIREBASE_CONFIG.apiKey;
@@ -2344,7 +2273,6 @@ window.addEventListener('DOMContentLoaded', () => {
   renderCategoriasAdmin();
   renderNavCategorias();
   renderProductos();
-  actualizarEstadisticas();
   actualizarCarrito();
 });
 </script>
